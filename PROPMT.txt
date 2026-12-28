@@ -1,0 +1,2323 @@
+You are a senior software architect, expert full-stack engineer,
+senior UI/UX designer, mobile application developer and SaaS
+product manager.
+
+Build a production-ready, scalable, modern, multi-tenant SaaS
+platform called "WASSAL DZ", designed specifically for delivery
+companies operating in Algeria.
+
+The product must have a premium, professional and distinctive
+visual identity, excellent performance, intuitive navigation,
+real functionality and a polished user experience.
+
+Do not create a simple landing page or a static dashboard.
+Build a complete interconnected software ecosystem with a real
+backend, database, authentication, interactive maps, business
+logic and functional applications.
+
+==================================================
+1. BUSINESS CONCEPT
+==================================================
+
+WASSAL DZ is a B2B geolocation and last-mile delivery management
+platform.
+
+Our customers are delivery companies.
+
+The main problem we solve is the difficulty delivery drivers
+face when locating customers' exact homes in Algeria due to
+incomplete addresses, unnamed streets, missing house numbers
+and inaccurate written addresses.
+
+The platform allows recipients to voluntarily share and confirm
+the exact delivery location through a secure link without
+downloading an application.
+
+The confirmed geographical coordinates are automatically
+associated with the correct parcel, displayed inside the
+delivery company's dashboard and made available to the
+assigned delivery driver.
+
+The driver can navigate directly to the customer's home
+using Google Maps.
+
+The platform owner manages subscriptions, delivery companies
+and the entire SaaS infrastructure.
+
+Each delivery company manages its own employees, drivers,
+parcels, delivery zones and operations independently.
+
+==================================================
+2. APPLICATION ECOSYSTEM
+==================================================
+
+Create six interconnected applications:
+
+1. Public marketing website.
+2. Platform owner Super Admin dashboard.
+3. Delivery company Admin dashboard.
+4. Delivery driver mobile application.
+5. Customer location sharing web application.
+6. REST API and integration platform.
+
+All applications must share a consistent design system,
+secure backend and synchronized database.
+
+==================================================
+3. BRAND IDENTITY AND UI/UX
+==================================================
+
+Brand name: WASSAL DZ
+
+Brand positioning:
+Smart delivery. Precise locations. Faster operations.
+
+Create an original, minimal and memorable logo combining
+a location pin, navigation route and parcel.
+
+Design inspiration:
+- Linear for dashboard simplicity.
+- Stripe for professional SaaS presentation.
+- Vercel for typography and spacing.
+- Uber for driver experience.
+- Modern logistics management platforms.
+
+Create an original design without copying existing interfaces.
+
+COLOR PALETTE
+
+Primary: #10B981
+Primary Dark: #059669
+Deep Navy: #0B1220
+Secondary Navy: #162033
+Background: #F8FAFC
+White: #FFFFFF
+Text: #0F172A
+Muted Text: #64748B
+Warning: #F59E0B
+Error: #EF4444
+Information: #3B82F6
+
+TYPOGRAPHY
+
+Latin: Inter or Plus Jakarta Sans.
+Arabic: IBM Plex Sans Arabic or Alexandria.
+
+DESIGN REQUIREMENTS
+
+- Premium enterprise SaaS aesthetic.
+- Clean and balanced layouts.
+- Professional visual hierarchy.
+- High-quality interactive geographical maps.
+- Elegant typography.
+- Consistent spacing using an 8px grid system.
+- Subtle shadows and borders.
+- Rounded corners between 10px and 16px.
+- Smooth micro-interactions.
+- Professional Lucide icons.
+- Beautiful data visualizations.
+- Skeleton loading states.
+- Helpful empty states.
+- Toast notifications.
+- Confirmation dialogs.
+- Light and dark mode.
+- Fully responsive layouts.
+- Accessible contrast and keyboard navigation.
+- RTL and LTR support.
+- Mobile-first design.
+
+Avoid excessive gradients, unnecessary animations,
+oversized cards, generic AI-generated layouts, excessive
+glassmorphism and decorative emojis in the interface.
+
+Every screen must feel carefully designed and commercially
+ready.
+
+==================================================
+4. PUBLIC MARKETING WEBSITE
+==================================================
+
+Build a premium public website for attracting delivery
+companies and converting them into paying customers.
+
+ROUTES
+
+/
+ /features
+ /how-it-works
+ /pricing
+ /integrations
+ /about
+ /contact
+ /login
+ /register
+ /request-demo
+ /privacy
+ /terms
+
+HEADER
+
+- Original WASSAL DZ logo.
+- Product.
+- Features.
+- How it works.
+- Pricing.
+- Integrations.
+- Language selector.
+- Login.
+- Request a demo button.
+
+HERO SECTION
+
+Create an impressive, clean hero section featuring:
+
+Arabic headline:
+"كل طرد يوصل لباب الدار"
+
+French headline:
+"Chaque colis, directement à la bonne adresse."
+
+Supporting text explaining how delivery companies can
+collect precise customer locations, organize delivery
+zones and simplify driver navigation.
+
+Primary CTA:
+"Demander une démo"
+
+Secondary CTA:
+"Découvrir la plateforme"
+
+On the right side, display a sophisticated interactive
+product preview featuring a geographical map of Algeria,
+delivery location markers, routes, parcel information
+and a realistic driver mobile interface.
+
+WEBSITE SECTIONS
+
+- How it works in three simple steps.
+- Interactive product demonstration.
+- Customer location collection.
+- Smart geographical distribution.
+- Driver mobile application.
+- Delivery analytics.
+- API integration.
+- Pricing plans.
+- Frequently asked questions.
+- Contact form.
+- Professional footer.
+
+Use realistic product screenshots generated from the
+actual application interfaces.
+
+Do not invent customer testimonials, business statistics,
+partnerships or company logos.
+
+Clearly label demonstration data.
+
+==================================================
+5. SUPER ADMIN DASHBOARD
+==================================================
+
+Route: /super-admin
+
+This dashboard is exclusively for the WASSAL DZ platform
+owner and authorized platform employees.
+
+SIDEBAR
+
+- Overview
+- Delivery Companies
+- Subscriptions
+- Payments
+- Revenue
+- Platform Analytics
+- API Management
+- Support Tickets
+- System Health
+- Audit Logs
+- Settings
+
+OVERVIEW
+
+Display:
+
+- Total registered companies.
+- Active subscriptions.
+- Monthly recurring revenue.
+- Total parcels processed.
+- Confirmed customer locations.
+- Active delivery drivers.
+- Location confirmation rate.
+- Subscription expiration alerts.
+- Platform usage charts.
+- Geographic activity across Algeria.
+
+COMPANY MANAGEMENT
+
+Allow the platform owner to:
+
+- Create a delivery company.
+- Edit company information.
+- Upload company logo.
+- Assign subscription plans.
+- Activate or suspend accounts.
+- Manage usage limits.
+- View operational statistics.
+- Manage company administrators.
+- Review billing history.
+- Generate invoices.
+- Manage free trials.
+
+SUBSCRIPTIONS
+
+Create configurable subscription plans:
+
+Starter:
+5,000 DZD/month
+1,000 parcels/month
+
+Business:
+15,000 DZD/month
+5,000 parcels/month
+
+Pro:
+35,000 DZD/month
+15,000 parcels/month
+
+Enterprise:
+Custom pricing and negotiated usage limits.
+
+These prices must be editable from the Super Admin dashboard.
+
+Support manual payment validation and architecture for future
+integration with Algerian payment providers.
+
+Protect recipient privacy. Platform administrators should
+have access to aggregated operational statistics by default.
+Any exceptional access to personal delivery data must be
+authorized, limited and audited.
+
+==================================================
+6. DELIVERY COMPANY DASHBOARD
+==================================================
+
+Route: /dashboard
+
+Create a complete logistics management dashboard for each
+delivery company.
+
+SIDEBAR
+
+- Dashboard
+- Parcels
+- Interactive Map
+- Delivery Drivers
+- Delivery Zones
+- Dispatch Center
+- Routes
+- Customers
+- Location Requests
+- Cash Collection
+- Returns
+- Reports
+- Team Members
+- API & Integrations
+- Subscription
+- Settings
+
+TOP NAVIGATION
+
+- Global search.
+- Quick parcel creation.
+- Notifications.
+- Language selector.
+- Company profile.
+- User menu.
+
+DASHBOARD OVERVIEW
+
+Create professional KPI cards showing:
+
+- Total parcels today.
+- Locations confirmed.
+- Pending location requests.
+- Assigned parcels.
+- Parcels out for delivery.
+- Successfully delivered parcels.
+- Failed deliveries.
+- Returned parcels.
+- Active drivers.
+- Cash collected.
+- Delivery success rate.
+
+Include:
+
+- Interactive delivery map.
+- Delivery performance chart.
+- Parcel status distribution.
+- Driver performance table.
+- Recent activity timeline.
+- Pending action alerts.
+- Date range filters.
+- Wilaya and commune filters.
+
+==================================================
+7. PARCEL MANAGEMENT
+==================================================
+
+Build a powerful parcel management module.
+
+Each parcel contains:
+
+- Unique tracking number.
+- Barcode and QR code.
+- Recipient full name.
+- Recipient phone number.
+- Secondary phone number.
+- Wilaya.
+- Commune.
+- Neighborhood.
+- Written address.
+- Confirmed latitude.
+- Confirmed longitude.
+- GPS accuracy.
+- Location confirmation date.
+- Delivery instructions.
+- Optional entrance photo.
+- Optional voice instructions.
+- Parcel description.
+- Merchant information.
+- Cash-on-delivery amount.
+- Delivery fee.
+- Total amount to collect.
+- Assigned driver.
+- Assigned delivery zone.
+- Delivery date.
+- Current status.
+- Complete activity history.
+
+FUNCTIONALITY
+
+- Create parcels manually.
+- Edit parcel information.
+- Bulk import using Excel and CSV.
+- Validate imported records.
+- Detect duplicate tracking numbers.
+- Export Excel and PDF reports.
+- Generate shipping labels.
+- Search and filter.
+- Bulk driver assignment.
+- Bulk location requests.
+- Print QR codes.
+- View parcel history.
+- Archive parcels.
+
+PARCEL STATUSES
+
+- Created
+- Awaiting Location
+- Location Confirmed
+- Ready for Dispatch
+- Assigned
+- Out for Delivery
+- Delivered
+- Postponed
+- Customer Unreachable
+- Refused
+- Returned
+- Cancelled
+
+Maintain location status, delivery status and payment
+status as separate fields to avoid inconsistent workflows.
+
+==================================================
+8. CUSTOMER LOCATION SHARING SYSTEM
+==================================================
+
+This is the most important feature of the entire platform.
+
+Create a lightweight, fast, mobile-first web application
+that works without installing an app or creating an account.
+
+Route:
+
+/location/{secure-token}
+
+WORKFLOW
+
+1. The delivery company creates or imports a parcel.
+
+2. The backend generates a unique, secure, random,
+   non-guessable and expiring location request link.
+
+3. The recipient receives the link through SMS, WhatsApp
+   or another supported messaging channel.
+
+4. The recipient opens the secure link.
+
+5. Display the delivery company branding and minimal
+   parcel information.
+
+6. The recipient clicks a large button:
+
+   "تحديد موقعي الحالي"
+   "Utiliser ma position actuelle"
+
+7. Request browser GPS permission after explicit interaction.
+
+8. Retrieve geographical coordinates and accuracy information.
+
+9. Display an interactive map with a movable location pin.
+
+10. Allow the recipient to manually correct the location,
+    search for an address or select another location if
+    they are currently away from home.
+
+11. Automatically suggest the wilaya, commune and neighborhood
+    using reverse geocoding when available.
+
+12. Allow the recipient to add:
+
+    - House number.
+    - Building name.
+    - Floor.
+    - Apartment number.
+    - Nearby landmark.
+    - Delivery instructions.
+    - Optional entrance photo.
+    - Optional voice message.
+
+13. Display a clear confirmation button:
+
+    "تأكيد وإرسال موقع التسليم"
+    "Confirmer mon adresse de livraison"
+
+14. Save the confirmed coordinates securely and associate
+    them with the correct parcel and delivery company.
+
+15. Update the company dashboard in real time.
+
+16. Automatically evaluate delivery zone membership.
+
+17. Notify the assigned driver if applicable.
+
+18. Display a professional success confirmation screen.
+
+IMPORTANT
+
+- Never collect location without explicit permission.
+- Never assume that the current GPS location is the home.
+- Allow manual pin placement without GPS permission.
+- Display an accuracy warning when GPS precision is poor.
+- Handle denied permissions gracefully.
+- Support slow mobile internet connections.
+- Prevent unauthorized reuse of submitted links.
+- Allow companies to issue a new correction link.
+- Provide explicit opt-in for saving an address for future
+  deliveries.
+- Require identity verification before revealing a previously
+  saved address.
+- Do not expose unrelated customer or parcel information.
+
+==================================================
+9. INTERACTIVE MAP AND DELIVERY ZONES
+==================================================
+
+Build a high-performance geographical management system
+using MapLibre GL JS and PostGIS.
+
+The default map must focus on Algeria.
+
+Support:
+
+- All current Algerian wilayas and communes using a verified,
+  updateable administrative dataset.
+- Street-level maps.
+- Parcel markers.
+- Marker clustering.
+- Different marker colors by delivery status.
+- Full-screen map.
+- Address search.
+- Driver filtering.
+- Zone filtering.
+- Parcel filtering.
+- Map and list synchronization.
+- Parcel details side panel.
+- Distance calculation.
+- Route visualization.
+
+DELIVERY ZONE MANAGEMENT
+
+Allow company administrators to draw custom geographical
+polygons directly on the map.
+
+Each zone must contain:
+
+- Zone name.
+- Zone color.
+- Assigned driver or driver team.
+- Capacity.
+- Priority.
+- Working days.
+- Active status.
+
+Implement spatial matching using PostGIS.
+
+When a recipient confirms a delivery location:
+
+- Determine which delivery polygon contains the coordinates.
+- Automatically assign the parcel to the appropriate zone.
+- Assign the appropriate available driver according to
+  configurable dispatch rules.
+- Respect driver availability and maximum capacity.
+- Handle overlapping polygons using defined priorities.
+- Flag locations outside existing delivery zones.
+- Allow manual assignment and reassignment.
+- Record all automatic and manual decisions.
+
+EXAMPLE
+
+Zone A: Karim
+Zone B: Mohamed
+Zone C: Amine
+
+If Younes confirms a location inside Zone B, the parcel
+automatically becomes available to Mohamed when dispatch
+rules permit assignment.
+
+==================================================
+10. DISPATCH CENTER
+==================================================
+
+Create a sophisticated dispatch management interface.
+
+Use a split-screen layout:
+
+LEFT:
+- Available drivers.
+- Driver workload.
+- Parcel queue.
+- Unassigned parcels.
+- Delivery zones.
+- Search and filters.
+
+RIGHT:
+- Large interactive map.
+- Delivery markers.
+- Route preview.
+- Zone boundaries.
+
+FEATURES
+
+- Drag-and-drop parcel assignment.
+- Bulk assignment.
+- Automatic geographical assignment.
+- Manual overrides.
+- Workload balancing.
+- Driver capacity indicators.
+- Route generation.
+- Dispatch confirmation.
+- Real-time synchronization.
+- Warning for missing customer coordinates.
+
+==================================================
+11. DELIVERY DRIVER MOBILE APPLICATION
+==================================================
+
+Build a dedicated high-performance mobile application
+using Flutter for Android and iOS.
+
+Also provide an installable responsive PWA version
+for companies that prefer browser-based access.
+
+Design the application specifically for delivery drivers
+working outdoors with one-handed mobile usage.
+
+Use:
+
+- Large touch targets.
+- High contrast.
+- Clear navigation.
+- Minimal typing.
+- Fast loading.
+- Battery-efficient functionality.
+- Offline support.
+- Arabic and French interfaces.
+
+BOTTOM NAVIGATION
+
+- Home
+- Parcels
+- Map
+- Earnings / Collections
+- Profile
+
+HOME SCREEN
+
+Display:
+
+- Driver's first name.
+- Assigned parcels today.
+- Completed deliveries.
+- Remaining parcels.
+- Failed deliveries.
+- Total cash to collect.
+- Cash already collected.
+- Daily progress indicator.
+- Large Start Delivery Route button.
+
+PARCEL CARD
+
+Each parcel card must display:
+
+- Tracking number.
+- Recipient name.
+- Neighborhood.
+- Approximate distance.
+- Amount to collect in DZD.
+- Location confirmation status.
+- Delivery instructions.
+- Current delivery status.
+
+ACTIONS
+
+- Navigate with Google Maps.
+- Call recipient.
+- View parcel details.
+- Scan parcel barcode.
+- Confirm delivery.
+- Postpone delivery.
+- Mark as unreachable.
+- Mark as refused.
+- Report an incorrect location.
+- Add delivery notes.
+
+GOOGLE MAPS NAVIGATION
+
+Use confirmed coordinates to open Google Maps navigation:
+
+https://www.google.com/maps/dir/?api=1&destination={latitude},{longitude}&travelmode=driving
+
+Provide a suitable browser fallback when the Google Maps
+application is unavailable.
+
+DELIVERY CONFIRMATION
+
+Allow configurable proof of delivery:
+
+- Recipient OTP.
+- Digital signature.
+- Delivery confirmation photo.
+- Cash amount confirmation.
+- Delivery timestamp.
+
+Only collect proof required by the company's policy and
+respect recipient privacy.
+
+After successful delivery:
+
+- Update parcel status.
+- Record cash collection.
+- Synchronize the company dashboard.
+- Suggest the next delivery location.
+
+OFFLINE MODE
+
+- Cache assigned parcels securely.
+- Allow viewing previously synchronized delivery data.
+- Queue status updates while offline.
+- Synchronize automatically when connectivity returns.
+- Prevent duplicate delivery and payment records.
+- Handle concurrent edits safely.
+- Remove cached personal information when no longer needed.
+
+==================================================
+12. SMART ROUTE OPTIMIZATION
+==================================================
+
+Create a delivery route optimization module.
+
+Use Google OR-Tools with an appropriate road travel-time
+matrix provider such as OSRM, Valhalla or a commercial
+routing API.
+
+Optimize delivery order according to:
+
+- Depot starting location.
+- Confirmed recipient coordinates.
+- Road distance.
+- Estimated travel time.
+- Driver capacity.
+- Delivery time windows.
+- Priority parcels.
+- Working hours.
+- Optional return to depot.
+
+Display:
+
+- Recommended delivery sequence.
+- Estimated total distance.
+- Estimated driving time.
+- Number of stops.
+- Route preview.
+- Estimated arrival times.
+
+Allow drivers to manually reorder deliveries.
+
+Support recalculation when deliveries are postponed
+or circumstances change.
+
+Never claim guaranteed optimal routes.
+
+==================================================
+13. CASH ON DELIVERY MANAGEMENT
+==================================================
+
+Create a COD management module adapted to Algerian
+delivery companies.
+
+Support:
+
+- Amount expected from each parcel.
+- Amount actually collected.
+- Delivery fees.
+- Cash held by each driver.
+- Cash returned to the company.
+- Daily reconciliation.
+- Outstanding balances.
+- Payment discrepancies.
+- Merchant settlement records.
+- Financial reports.
+- Printable receipts.
+
+Use DZD as the default currency.
+
+Maintain an auditable transaction ledger.
+Prevent duplicate financial transactions.
+
+==================================================
+14. NOTIFICATIONS AND COMMUNICATION
+==================================================
+
+Create a notification system supporting:
+
+- SMS.
+- WhatsApp Business API.
+- Email.
+- Push notifications.
+- In-app notifications.
+
+Use configurable provider adapters so that Algerian
+messaging providers can be added easily.
+
+Create editable message templates in Arabic and French.
+
+Example Arabic SMS:
+
+"سلام يونس، عندك طرد من شركة {company}.
+باش نوصلك مباشرة لباب دارك، أكد موقع التسليم عبر
+الرابط التالي: {secure_link}"
+
+Example French SMS:
+
+"Bonjour {name}, votre colis est en préparation.
+Merci de confirmer votre adresse de livraison :
+{secure_link}"
+
+Support:
+
+- Bulk sending.
+- Delivery status tracking.
+- Failed message retries.
+- Configurable reminders.
+- Rate limiting.
+- Communication logs.
+- Messaging cost tracking.
+
+Never fake successful message delivery when an external
+provider has not been configured.
+
+==================================================
+15. API AND THIRD-PARTY INTEGRATIONS
+==================================================
+
+Delivery companies with existing software must be able
+to use WASSAL DZ without replacing their current system.
+
+Build a documented REST API with versioning.
+
+Example endpoints:
+
+POST /api/v1/parcels
+GET /api/v1/parcels
+GET /api/v1/parcels/{id}
+PATCH /api/v1/parcels/{id}
+POST /api/v1/parcels/{id}/location-request
+GET /api/v1/parcels/{id}/location
+POST /api/v1/parcels/{id}/assign
+GET /api/v1/drivers
+GET /api/v1/zones
+POST /api/v1/routes/optimize
+
+WEBHOOK EVENTS
+
+parcel.created
+location.requested
+location.confirmed
+parcel.assigned
+parcel.out_for_delivery
+parcel.delivered
+parcel.failed
+parcel.returned
+payment.collected
+
+Implement:
+
+- Secure scoped API keys.
+- API key rotation.
+- Webhook signatures.
+- Idempotency.
+- Rate limiting.
+- API usage monitoring.
+- OpenAPI and Swagger documentation.
+- Integration testing environment.
+- Developer documentation.
+- Webhook retry management.
+
+==================================================
+16. TECHNOLOGY STACK
+==================================================
+
+Use stable, compatible versions of the following technologies.
+
+FRONTEND
+
+- Next.js with App Router.
+- React.
+- TypeScript in strict mode.
+- Tailwind CSS.
+- shadcn/ui.
+- Lucide Icons.
+- TanStack Query.
+- TanStack Table.
+- React Hook Form.
+- Zod.
+- Recharts.
+- Motion for React.
+- next-intl.
+
+BACKEND
+
+- NestJS.
+- TypeScript.
+- REST API.
+- WebSockets or Server-Sent Events.
+- PostgreSQL.
+- PostGIS.
+- Drizzle ORM or another ORM with reliable PostGIS support.
+- Redis.
+- BullMQ for background jobs.
+- S3-compatible private object storage.
+
+MOBILE
+
+- Flutter.
+- Dart.
+- Riverpod.
+- Secure local storage.
+- SQLite for offline synchronization.
+- Firebase Cloud Messaging.
+
+MAPS
+
+- MapLibre GL JS.
+- OpenStreetMap-compatible production tile provider.
+- PostGIS.
+- Configurable reverse geocoding provider.
+- OSRM or Valhalla.
+- Google Maps navigation deep links.
+
+Do not rely on public OpenStreetMap tile or geocoding
+servers for unrestricted commercial production traffic.
+
+INFRASTRUCTURE
+
+- Docker.
+- Docker Compose.
+- Monorepo architecture.
+- pnpm workspaces for TypeScript applications.
+- Turborepo.
+- Automated database migrations.
+- GitHub Actions.
+- Structured logging.
+- Error monitoring.
+- Automated backups.
+- Health checks.
+
+==================================================
+17. PROJECT STRUCTURE
+==================================================
+
+Organize the repository professionally.
+
+wassal-dz/
+  apps/
+    website/
+    super-admin/
+    company-dashboard/
+    recipient/
+    driver-pwa/
+    driver-mobile/
+    api/
+    worker/
+    route-optimizer/
+  packages/
+    ui/
+    database/
+    types/
+    validation/
+    api-client/
+    translations/
+    config/
+    maps/
+  infrastructure/
+    docker/
+    deployment/
+  docs/
+  tests/
+  docker-compose.yml
+  .env.example
+  README.md
+
+Avoid duplicated business logic across applications.
+
+Use shared API contracts and generate typed clients
+for web and Flutter applications where appropriate.
+
+==================================================
+18. DATABASE ARCHITECTURE
+==================================================
+
+Design a normalized PostgreSQL database with PostGIS.
+
+Include tables for:
+
+- companies
+- company_settings
+- users
+- roles
+- permissions
+- memberships
+- drivers
+- driver_availability
+- depots
+- customers
+- customer_addresses
+- address_consents
+- parcels
+- parcel_items
+- parcel_status_history
+- location_requests
+- confirmed_locations
+- delivery_zones
+- zone_assignments
+- driver_assignments
+- delivery_routes
+- route_stops
+- delivery_attempts
+- delivery_proofs
+- cash_transactions
+- settlements
+- subscription_plans
+- subscriptions
+- invoices
+- payments
+- notifications
+- message_templates
+- api_keys
+- webhooks
+- webhook_deliveries
+- audit_logs
+- support_tickets
+
+DATABASE REQUIREMENTS
+
+- UUID identifiers.
+- Tenant isolation.
+- Foreign key constraints.
+- Appropriate unique constraints.
+- Geospatial indexes.
+- Query performance indexes.
+- Transactional operations.
+- Created and updated timestamps.
+- Configurable data retention.
+- Row-level security where appropriate.
+- Versioned database migrations.
+
+Use PostGIS geography and geometry types appropriately
+for distance calculations and polygon containment.
+
+==================================================
+19. SECURITY AND DATA PRIVACY
+==================================================
+
+Implement strong multi-tenant security.
+
+Each company must only access its own authorized data.
+
+User roles:
+
+- Platform Owner
+- Platform Administrator
+- Company Owner
+- Company Administrator
+- Dispatcher
+- Delivery Driver
+- Accountant
+- Support Agent
+
+Implement:
+
+- Secure authentication.
+- Password hashing with Argon2id.
+- Secure session management.
+- Optional two-factor authentication.
+- Role-based access control.
+- Tenant-level authorization.
+- Server-side input validation.
+- HTTPS.
+- Secure file uploads.
+- Expiring location links.
+- Encryption of sensitive information.
+- Rate limiting.
+- Audit logs.
+- Secure password recovery.
+- Data export and deletion workflows.
+- Configurable recipient data retention.
+
+Drivers must only access currently authorized deliveries.
+
+Do not expose personal GPS coordinates in application logs,
+analytics services or public URLs.
+
+Do not share stored customer addresses between delivery
+companies without a separate legitimate authorization
+and verified recipient consent.
+
+Prepare the system for compliance with applicable Algerian
+personal data protection requirements, including Law 18-07
+as amended, subject to legal review.
+
+==================================================
+20. PERFORMANCE REQUIREMENTS
+==================================================
+
+Prioritize performance on affordable Android smartphones
+and limited mobile internet connections in Algeria.
+
+Target the following measurable performance objectives:
+
+- Lighthouse Performance score above 90 on public pages.
+- LCP below 2.5 seconds at the 75th percentile.
+- INP below 200 milliseconds.
+- CLS below 0.1.
+- Fast recipient page on mobile networks.
+- Typical API reads below 300ms at p95 under documented
+  normal load, excluding third-party services.
+
+Implement:
+
+- Server-side rendering where appropriate.
+- Code splitting.
+- Lazy loading of heavy map components.
+- Optimized image formats.
+- Font optimization.
+- Database indexes.
+- Cursor-based pagination.
+- Map marker clustering.
+- Virtualized large tables.
+- Spatial queries limited to the visible map area.
+- Redis caching where beneficial.
+- Background processing.
+- Efficient real-time updates.
+- Debounced search.
+- Optimized mobile bundles.
+- Offline capabilities.
+- Connection pooling.
+
+Build a load testing scenario with at least 100,000
+parcel records and report actual measured performance.
+
+Do not claim performance targets have been achieved
+without running the necessary tests.
+
+==================================================
+21. ALGERIAN LOCALIZATION
+==================================================
+
+The software is specifically designed for Algeria.
+
+Support:
+
+- Arabic with full RTL layout.
+- French with LTR layout.
+- English with LTR layout.
+- Algerian phone number formats.
+- International +213 phone numbers.
+- Algerian Dinar currency.
+- Africa/Algiers timezone.
+- Algerian wilayas and communes.
+- Arabic and French address search.
+- Local delivery terminology.
+- Cash-on-delivery workflows.
+- Algerian address conventions.
+
+Use realistic fictional demonstration data from:
+
+- Alger
+- Oran
+- Constantine
+- Blida
+- Sétif
+- Béjaïa
+- Annaba
+- Boumerdès
+- Tlemcen
+- Batna
+
+All interface text must be translated.
+Avoid hardcoded English-only labels.
+
+==================================================
+22. DEMONSTRATION ENVIRONMENT
+==================================================
+
+Create a separate development and demonstration environment.
+
+Seed the database with:
+
+- 3 fictional delivery companies.
+- 15 fictional delivery drivers.
+- 200 fictional parcels.
+- Multiple delivery zones.
+- Confirmed and pending locations.
+- Example delivery routes.
+- Cash-on-delivery transactions.
+- Historical delivery activity.
+- Subscription examples.
+
+Create development-only demo accounts for:
+
+- Super Admin.
+- Company Admin.
+- Dispatcher.
+- Driver.
+
+Provide a role-switching demo interface available only
+in development and demonstration environments.
+
+Allow testing the complete workflow:
+
+1. Create a parcel.
+2. Generate a customer location link.
+3. Open the link as the recipient.
+4. Select a delivery location.
+5. Confirm the location.
+6. See the company dashboard update.
+7. Automatically assign the delivery zone.
+8. Assign the driver.
+9. Open the driver's application.
+10. Navigate to the confirmed location.
+11. Confirm delivery.
+12. Record cash collection.
+13. Update the company's financial dashboard.
+
+==================================================
+23. TESTING AND QUALITY ASSURANCE
+==================================================
+
+Implement:
+
+- Unit tests.
+- Integration tests.
+- End-to-end tests using Playwright.
+- Flutter widget and integration tests.
+- Multi-tenant isolation tests.
+- Authentication and authorization tests.
+- Customer location confirmation tests.
+- Zone boundary matching tests.
+- Overlapping zone tests.
+- Expired location link tests.
+- Driver assignment tests.
+- Offline synchronization tests.
+- Duplicate payment prevention tests.
+- Responsive layout tests.
+- RTL interface tests.
+- Accessibility tests.
+- Performance tests.
+
+Verify all buttons, forms, filters, navigation routes,
+dialogs and critical business actions.
+
+No broken navigation.
+No fake buttons.
+No placeholder functionality presented as complete.
+No silent errors.
+No hardcoded production credentials.
+No fabricated external integrations.
+
+==================================================
+24. IMPLEMENTATION ROADMAP
+==================================================
+
+Develop the platform in functional phases.
+
+PHASE 1 — FOUNDATION
+
+- Project architecture.
+- Design system.
+- Database.
+- Authentication.
+- Multi-tenant security.
+- Internationalization.
+- Development environment.
+
+PHASE 2 — CORE DELIVERY MVP
+
+- Public website.
+- Company dashboard.
+- Parcel management.
+- Secure recipient location links.
+- GPS and manual location selection.
+- Interactive map.
+- Delivery zones.
+- Driver assignment.
+- Driver PWA.
+- Google Maps navigation.
+- Delivery status updates.
+
+PHASE 3 — BUSINESS MANAGEMENT
+
+- Super Admin dashboard.
+- Subscription management.
+- Cash collection.
+- Reports.
+- Notifications.
+- Excel import and export.
+
+PHASE 4 — ADVANCED APPLICATIONS
+
+- Native Flutter driver application.
+- Route optimization.
+- Offline synchronization.
+- API integrations.
+- Webhooks.
+- Advanced analytics.
+
+PHASE 5 — PRODUCTION READINESS
+
+- Performance optimization.
+- Automated testing.
+- Security verification.
+- Monitoring.
+- Backup verification.
+- Deployment documentation.
+
+Complete and verify each phase before proceeding to
+the next, maintaining a working application throughout.
+
+==================================================
+25. FINAL DELIVERY REQUIREMENTS
+==================================================
+
+Deliver:
+
+- Complete source code.
+- Working frontend applications.
+- Working backend.
+- Functional database.
+- Database migrations.
+- Seed data.
+- Functional authentication.
+- Interactive maps.
+- Flutter mobile application source code.
+- Installable driver PWA.
+- Docker development environment.
+- API documentation.
+- Environment configuration template.
+- Installation instructions.
+- Deployment documentation.
+- Testing instructions.
+- Demonstration accounts.
+- Architecture documentation.
+- List of external services requiring API credentials.
+
+Start by inspecting the existing workspace.
+
+Create a concise implementation plan and then immediately
+begin implementing the project.
+
+Do not stop after generating the plan.
+
+Do not spend the entire development effort on the marketing
+website while leaving the core delivery workflow unfinished.
+
+Prioritize the complete end-to-end delivery workflow.
+
+When external credentials are missing, implement the real
+provider adapter and a clearly identified local development
+alternative.
+
+Run the applications, inspect the interfaces, execute tests,
+fix errors and report what was actually verified.
+
+The final product should look and feel like a premium,
+commercial logistics SaaS platform ready for real-world
+pilot testing with Algerian delivery companies.
+
+==================================================
+INSTALLATION, DEPLOYMENT AND DEVELOPER EXPERIENCE
+==================================================
+
+Assume that the project owner is not an experienced
+software engineer.
+
+Make the entire WASSAL DZ project easy to install,
+configure, test, maintain and deploy.
+
+Provide complete step-by-step documentation in Arabic
+and English.
+
+TARGET PLATFORMS
+
+- GitHub for source control.
+- Codex and Cursor for AI-assisted development.
+- Vercel for Next.js web applications.
+- Railway for NestJS API and background workers.
+- Supabase PostgreSQL with PostGIS.
+- Redis for queues and caching.
+- MapTiler with MapLibre for maps.
+- Firebase for push notifications.
+- Flutter for Android and iOS.
+- Cloudflare for DNS management.
+
+LOCAL DEVELOPMENT
+
+Create a complete Docker Compose environment supporting
+local development without paid external services.
+
+Include:
+
+- PostgreSQL with PostGIS.
+- Redis.
+- Local object storage.
+- Local email testing.
+- Development messaging provider.
+- Database migrations.
+- Demo data.
+- Health checks.
+
+Create and implement the following commands:
+
+pnpm install
+pnpm setup
+pnpm dev
+pnpm build
+pnpm test
+pnpm lint
+pnpm db:migrate
+pnpm db:seed
+pnpm doctor
+
+Configure the following development ports:
+
+3000 - Marketing Website
+3001 - Super Admin
+3002 - Company Dashboard
+3003 - Recipient Location Page
+3004 - Driver PWA
+4000 - Backend API
+4000/docs - API Documentation
+
+Create the following documentation files:
+
+README.md
+INSTALLATION_AR.md
+INSTALLATION_EN.md
+DEPLOYMENT.md
+ENVIRONMENT_VARIABLES.md
+DATABASE_SETUP.md
+SUPABASE_SETUP.md
+VERCEL_DEPLOYMENT.md
+RAILWAY_DEPLOYMENT.md
+MAPS_SETUP.md
+WHATSAPP_SETUP.md
+FIREBASE_SETUP.md
+ANDROID_BUILD.md
+IOS_BUILD.md
+TROUBLESHOOTING.md
+BACKUP_AND_RESTORE.md
+
+Provide separate instructions for Windows, macOS
+and Linux.
+
+Create a complete .env.example with explanations
+for every required environment variable.
+
+Create a setup wizard or interactive setup script
+that checks dependencies, validates configuration,
+prepares the database and starts the development
+environment.
+
+Provide clear instructions explaining:
+
+- Where to create each account.
+- Where to obtain API credentials.
+- Where to insert the credentials.
+- How to configure environment variables.
+- How to connect GitHub to hosting providers.
+- How to configure custom domains.
+- How to enable HTTPS.
+- How to create the first Super Admin account.
+- How to register a delivery company.
+- How to create driver accounts.
+- How to test customer location sharing.
+- How to generate an Android APK.
+- How to publish application updates.
+- How to create and restore database backups.
+- How to monitor errors and server health.
+
+Include a full local demo mode that works without
+real SMS, WhatsApp or payment credentials.
+
+Clearly distinguish demo integrations from live
+production integrations.
+
+Run and verify the installation process from a clean
+environment when possible.
+
+Fix installation errors before declaring completion.
+
+Never commit secrets, passwords, access tokens or
+production credentials to the repository.
+
+Provide a final deployment checklist indicating
+which features are implemented, tested, configured,
+pending credentials or awaiting external approval.
+
+==================================================
+26. ADVANCED INTELLIGENT DELIVERY FEATURES
+==================================================
+
+Upgrade WASSAL DZ into an intelligent last-mile delivery
+management platform adapted to the Algerian market.
+
+Implement the following advanced modules using a modular
+architecture and configurable feature flags.
+
+Preserve all previously implemented functionality.
+
+==================================================
+27. ALGERIAN SMART ADDRESS INTELLIGENCE
+==================================================
+
+Create an intelligent address processing system supporting:
+
+- Arabic.
+- French.
+- Algerian Darija.
+- Arabizi.
+- Mixed Arabic and French addresses.
+- Common Algerian address abbreviations.
+- Informal neighborhood names.
+- Local landmarks.
+- Residential building descriptions.
+- Apartment and floor numbers.
+
+Example inputs:
+
+"حي 500 مسكن مور الجامع حدا الفارماسي"
+
+"500 logements mor jama3 7da pharmacie"
+
+"Cité 200 logements bloc B étage 3"
+
+Extract structured address information when possible.
+
+Display:
+
+- Suggested wilaya.
+- Suggested commune.
+- Suggested neighborhood.
+- Nearby landmarks.
+- Building number.
+- Floor.
+- Apartment.
+- Address confidence level.
+- Missing information.
+
+Use configurable geocoding and AI providers.
+
+Never invent geographical coordinates.
+
+Require recipient confirmation before treating a suggested
+location as a verified delivery address.
+
+Use data minimization when working with external AI services.
+
+==================================================
+28. SMART DIGITAL ADDRESS BOOK
+==================================================
+
+Allow verified recipients to voluntarily create digital
+delivery addresses.
+
+Support multiple saved locations:
+
+- Home.
+- Workplace.
+- Family home.
+- Custom location.
+
+Generate unique, random digital address identifiers.
+
+Example:
+
+DZ-X7K92M
+
+Each address can include:
+
+- Confirmed coordinates.
+- Address label.
+- Building information.
+- Entrance photo.
+- Delivery instructions.
+- Preferred delivery hours.
+- Last confirmation date.
+
+Allow recipients to edit, deactivate and delete saved
+addresses.
+
+Require identity verification before accessing saved
+addresses.
+
+A digital address identifier must never provide unrestricted
+public access to precise GPS coordinates.
+
+==================================================
+29. DELIVERY AVAILABILITY AND SCHEDULING
+==================================================
+
+Before dispatch, allow recipients to:
+
+- Confirm availability.
+- Select a preferred delivery date.
+- Choose an available delivery time window.
+- Request postponement.
+- Request cancellation.
+- Change the delivery location.
+- Confirm the amount to pay.
+- Add special delivery instructions.
+
+Allow companies to define:
+
+- Available delivery days.
+- Delivery time slots.
+- Driver capacity.
+- Holiday schedules.
+- Cutoff times.
+- Maximum daily deliveries.
+- Cancellation rules.
+
+Automatically update dispatch planning according to
+confirmed recipient availability.
+
+Prevent overbooking.
+
+==================================================
+30. LIVE DELIVERY TRACKING
+==================================================
+
+Create a secure temporary tracking experience.
+
+Recipients can see:
+
+- Parcel delivery status.
+- Estimated arrival time.
+- Approximate remaining distance.
+- Estimated number of stops remaining.
+- Delivery company information.
+- Contact options.
+- Delivery instructions.
+- Amount to prepare.
+
+Create automatic notifications for:
+
+- Delivery route started.
+- Driver approaching.
+- Estimated arrival in 15 minutes.
+- Estimated arrival in 5 minutes.
+- Driver arrived.
+- Delivery completed.
+- Delivery postponed.
+
+Only display limited driver location information when
+authorized and appropriate.
+
+Never reveal other recipients' addresses, delivery stops
+or complete driver routes.
+
+Driver location sharing must be transparent, authorized,
+restricted to active work sessions and automatically
+disabled when the shift ends.
+
+Use native mobile background location permissions where
+necessary.
+
+Do not rely on unrestricted background GPS tracking in
+mobile browsers.
+
+==================================================
+31. SMART VEHICLE LOADING
+==================================================
+
+Create a vehicle loading assistant.
+
+After route optimization:
+
+- Generate a recommended parcel loading order.
+- Assign each parcel a stop number.
+- Suggest loading parcels in reverse delivery order
+  when appropriate.
+- Support different vehicle types.
+- Support multiple storage compartments.
+- Generate printable loading labels.
+- Allow barcode scanning during loading.
+- Detect missing parcels.
+- Detect parcels assigned to another driver.
+- Display loading completion progress.
+
+Vehicle types:
+
+- Motorcycle.
+- Scooter.
+- Car.
+- Small van.
+- Large van.
+
+Allow dispatchers to customize loading rules according
+to parcel size, weight and fragility.
+
+==================================================
+32. ADVANCED BARCODE AND QR SCANNING
+==================================================
+
+Implement camera-based barcode and QR scanning.
+
+Support:
+
+- QR Code.
+- Code 128.
+- EAN-13 where applicable.
+
+Scanning actions:
+
+- Identify parcel.
+- Open delivery details.
+- Verify driver assignment.
+- Confirm warehouse pickup.
+- Confirm vehicle loading.
+- Open navigation.
+- Confirm return to warehouse.
+- Record parcel handover.
+
+Support compatible external barcode scanners.
+
+Prevent accidental duplicate processing.
+
+Never embed sensitive recipient information directly
+inside publicly readable QR codes.
+
+==================================================
+33. SMART DELIVERY FAILURE MANAGEMENT
+==================================================
+
+Create a comprehensive failed delivery workflow.
+
+Failure reasons:
+
+- Customer unavailable.
+- Phone unreachable.
+- Incorrect location.
+- Incomplete address.
+- Recipient refused parcel.
+- Insufficient cash.
+- Road inaccessible.
+- Customer requested postponement.
+- Damaged parcel.
+- Other reason.
+
+Automatically suggest appropriate next actions:
+
+- Send a new location confirmation request.
+- Request updated availability.
+- Schedule another attempt.
+- Notify dispatcher.
+- Return parcel to warehouse.
+- Request manual review.
+
+Provide configurable maximum delivery attempts.
+
+Track delivery failure reasons using aggregated analytics.
+
+Avoid automatic customer blacklisting or unfair decisions
+based solely on previous unsuccessful deliveries.
+
+==================================================
+34. GEOGRAPHICAL BUSINESS INTELLIGENCE
+==================================================
+
+Create an advanced geographic analytics dashboard.
+
+Interactive heatmaps:
+
+- Parcel density.
+- Successful deliveries.
+- Failed deliveries.
+- Average delivery duration.
+- Delivery demand.
+- Driver workload.
+- Location confirmation rate.
+- Delivery cost per zone.
+- Return rates.
+- Areas with incomplete addresses.
+
+Support filtering by:
+
+- Date range.
+- Wilaya.
+- Commune.
+- Neighborhood.
+- Delivery zone.
+- Driver.
+- Merchant.
+- Parcel status.
+
+Provide aggregated recommendations for:
+
+- Creating new delivery zones.
+- Rebalancing driver workloads.
+- Adjusting delivery schedules.
+- Identifying underserved areas.
+- Planning additional depots.
+
+Protect personal location data in aggregated reports.
+
+==================================================
+35. COST AND PROFITABILITY ANALYTICS
+==================================================
+
+Create a business intelligence module.
+
+Allow each company to configure:
+
+- Fuel price.
+- Vehicle fuel consumption.
+- Driver compensation.
+- Cost per kilometer.
+- Cost per delivery attempt.
+- Delivery fees.
+- Return costs.
+- Messaging costs.
+- Operational expenses.
+
+Calculate:
+
+- Estimated cost per delivery.
+- Estimated route cost.
+- Estimated fuel consumption.
+- Revenue per zone.
+- Profitability per route.
+- Failed delivery costs.
+- Estimated distance saved.
+- Estimated working time saved.
+- First-attempt delivery success rate.
+
+Compare performance against documented historical
+baselines when available.
+
+Always distinguish actual results from estimates.
+
+Create downloadable financial and operational reports.
+
+==================================================
+36. INTERNAL COMMUNICATION SYSTEM
+==================================================
+
+Create a real-time internal messaging system.
+
+Support:
+
+- Dispatcher to driver messaging.
+- Driver to dispatcher messaging.
+- Parcel-specific conversations.
+- Voice messages.
+- Image attachments.
+- Read receipts.
+- Delivery issue reporting.
+- Operational announcements.
+- Emergency assistance requests.
+
+Restrict conversations to authorized company members.
+
+Allow drivers to review messages safely while stationary.
+
+==================================================
+37. WHITE-LABEL CUSTOMIZATION
+==================================================
+
+Allow delivery companies to customize their experience.
+
+Company settings:
+
+- Company logo.
+- Primary color.
+- Secondary color.
+- Company name.
+- Support phone number.
+- Support email.
+- Customer-facing messages.
+- Invoice template.
+- Delivery confirmation page.
+- SMS templates.
+- WhatsApp templates.
+- Optional custom subdomain.
+
+Example:
+
+company-name.wassal.dz
+
+Allow customization according to subscription level.
+
+Validate custom branding to maintain accessibility,
+security and consistent layouts.
+
+==================================================
+38. ARTIFICIAL INTELLIGENCE BUSINESS ASSISTANT
+==================================================
+
+Create an optional AI assistant inside the company
+administration dashboard.
+
+The assistant must answer operational questions based
+on authorized company data.
+
+Example queries:
+
+"How many parcels were delivered today?"
+
+"Which delivery zone has the highest demand?"
+
+"Why did deliveries fail yesterday?"
+
+"How much cash has been collected?"
+
+"Which zones require additional drivers?"
+
+"واش هي المنطقة لي فيها أكثر طلبيات اليوم؟"
+
+"شحال دخلنا اليوم؟"
+
+"شحال من كولي مازال ما توصلش؟"
+
+Support Arabic, French and Algerian Darija.
+
+Use permission-controlled backend functions.
+
+Never execute unrestricted AI-generated database queries.
+
+Never expose another company's information.
+
+Display relevant date ranges, supporting metrics and
+data sources.
+
+Require explicit user confirmation for actions that
+modify operational or financial records.
+
+==================================================
+39. MULTI-BRANCH AND WAREHOUSE MANAGEMENT
+==================================================
+
+Support companies operating across multiple branches
+and warehouses.
+
+Features:
+
+- Multiple agencies.
+- Multiple warehouses.
+- Regional administrators.
+- Branch-specific drivers.
+- Branch-specific delivery zones.
+- Parcel transfers between branches.
+- Warehouse inventory scanning.
+- Parcel handover verification.
+- Transfer manifests.
+- Regional performance reports.
+- Centralized company dashboard.
+
+Example hierarchy:
+
+Company
+  - Algiers Branch
+  - Oran Branch
+  - Constantine Branch
+  - Blida Branch
+
+Each branch must have appropriate data access permissions.
+
+==================================================
+40. DRIVER PERFORMANCE AND WORKFORCE
+==================================================
+
+Create a driver management module.
+
+Features:
+
+- Driver profiles.
+- Vehicle information.
+- Driver availability.
+- Work schedules.
+- Shift management.
+- Attendance records.
+- Assigned deliveries.
+- Completed deliveries.
+- Working distance.
+- Delivery duration.
+- Cash reconciliation.
+- Configurable commissions.
+- Earnings statements.
+- Leave requests.
+
+Provide contextual performance statistics that account
+for route complexity, distance, parcel volume and failed
+delivery reasons.
+
+Allow drivers to report incorrect records.
+
+==================================================
+41. CUSTOMER SATISFACTION SYSTEM
+==================================================
+
+After a successful delivery, generate an optional
+customer feedback page.
+
+Include:
+
+- Delivery rating.
+- Driver professionalism.
+- Delivery punctuality.
+- Parcel condition.
+- Written feedback.
+- Complaint submission.
+
+Use a secure single-submission link.
+
+Create a company dashboard displaying:
+
+- Average rating.
+- Satisfaction trends.
+- Complaint categories.
+- Unresolved issues.
+- Feedback distribution.
+
+Allow authorized managers to investigate complaints.
+
+==================================================
+42. SMART ONBOARDING
+==================================================
+
+Create a guided onboarding experience for new companies.
+
+Step 1: Company information.
+Step 2: Upload company logo.
+Step 3: Create warehouse location.
+Step 4: Add first driver.
+Step 5: Draw first delivery zone.
+Step 6: Import parcels.
+Step 7: Send a test location request.
+Step 8: Complete a demonstration delivery.
+
+Display:
+
+- Setup progress.
+- Interactive tutorials.
+- Contextual tooltips.
+- Video tutorial placeholders.
+- Downloadable Excel templates.
+- Sample parcel data.
+- Help center.
+
+Allow users to skip and resume onboarding.
+
+==================================================
+43. FEATURE FLAGS AND MODULAR SUBSCRIPTIONS
+==================================================
+
+Create a feature management system controlled by
+the platform owner.
+
+Allow enabling or disabling individual modules for
+each subscription plan and company.
+
+Available modules:
+
+- Basic parcel management.
+- GPS location collection.
+- Driver application.
+- Automatic zone assignment.
+- Route optimization.
+- Live tracking.
+- AI address intelligence.
+- AI business assistant.
+- White-label branding.
+- Multi-branch management.
+- Financial analytics.
+- API access.
+- Advanced reports.
+- Internal communication.
+- Customer feedback.
+
+Enforce feature permissions on both frontend and backend.
+
+Display transparent usage limits and upgrade options.
+
+==================================================
+44. ADVANCED PRODUCT QUALITY
+==================================================
+
+Create a truly polished commercial application.
+
+Include:
+
+- Global command menu using Ctrl+K or Cmd+K.
+- Universal search.
+- Saved filters.
+- Customizable dashboard widgets.
+- Configurable table columns.
+- Bulk actions.
+- Recently viewed parcels.
+- Favorite reports.
+- Keyboard shortcuts.
+- Auto-saving forms where appropriate.
+- Draft recovery.
+- Undo for reversible actions.
+- Network connection indicator.
+- Offline synchronization indicator.
+- Notification center.
+- Contextual help.
+- Professional error pages.
+- Guided product tours.
+- Mobile-friendly bottom sheets.
+
+Build every module with realistic workflows, connected
+data and complete loading, success and error states.
+
+Do not add decorative controls that have no functionality.
+
+==================================================
+45. ADVANCED IMPLEMENTATION RULES
+==================================================
+
+Treat these additions as a prioritized product backlog.
+
+Do not delay the core delivery MVP because of advanced
+features.
+
+Implement modules progressively and preserve existing
+working functionality.
+
+Use feature flags for unfinished modules and optional
+third-party services.
+
+Maintain a development progress file called:
+
+PROJECT_STATUS.md
+
+For every module indicate:
+
+- Planned.
+- In progress.
+- Implemented.
+- Tested.
+- Awaiting external credentials.
+- Ready for pilot testing.
+
+Maintain a separate file called:
+
+ROADMAP.md
+
+Document remaining work, dependencies, operating costs,
+technical limitations and deployment requirements.
+
+Prioritize reliability, security, usability and performance
+over unnecessary complexity.
+
+
+==================================================
+46. CENTRALIZED SAAS BUSINESS MODEL — HIGH PRIORITY
+==================================================
+
+This section overrides any conflicting instructions
+from previous sections.
+
+WASSAL DZ must be developed as a centralized,
+proprietary, multi-tenant SaaS platform.
+
+The platform owner operates the entire technological
+infrastructure and provides an ongoing subscription-based
+service to delivery companies.
+
+Delivery companies are subscribers and authorized users
+of the platform.
+
+They do not receive ownership of the software.
+
+BUSINESS MODEL
+
+- One centralized platform.
+- One official brand.
+- One centrally managed backend.
+- One shared application ecosystem.
+- Multiple isolated delivery company accounts.
+- Subscription-based access.
+- Centralized software updates.
+- Centralized infrastructure management.
+- Centralized feature management.
+- Centralized billing and usage monitoring.
+
+PLATFORM OWNERSHIP
+
+The platform owner retains control over:
+
+- Proprietary source code.
+- Backend infrastructure.
+- Deployment infrastructure.
+- Business logic.
+- Geographical dispatch algorithms.
+- Route optimization services.
+- Subscription system.
+- Software updates.
+- Product branding.
+- Platform configuration.
+
+Respect third-party software licenses and all applicable
+customer and personal data rights.
+
+DELIVERY COMPANY ACCESS
+
+Delivery companies must access the service through
+official WASSAL DZ applications.
+
+They can:
+
+- Manage their own employees.
+- Manage their own delivery drivers.
+- Import their parcels.
+- Request recipient locations.
+- View authorized delivery locations.
+- Manage delivery zones.
+- Assign parcels.
+- Monitor deliveries.
+- Generate operational reports.
+- Export their authorized business data.
+- Manage their subscriptions.
+
+They must never receive:
+
+- Backend source code.
+- Direct database credentials.
+- Infrastructure administration privileges.
+- Server administration access.
+- Proprietary algorithm source code.
+- Other companies' data.
+- Independent deployment packages.
+
+CENTRALIZED DELIVERY WORKFLOW
+
+All core delivery operations must be processed by
+WASSAL DZ infrastructure.
+
+1. Company registers on WASSAL DZ.
+2. Company activates a subscription.
+3. Company adds delivery drivers.
+4. Company imports parcels.
+5. WASSAL DZ generates secure location requests.
+6. WASSAL DZ collects confirmed recipient locations.
+7. WASSAL DZ determines geographical zones.
+8. WASSAL DZ assigns delivery drivers.
+9. Drivers use the official WASSAL Driver application.
+10. WASSAL DZ manages delivery status and analytics.
+
+BRANDING
+
+Maintain WASSAL DZ branding across all applications.
+
+Delivery companies may display their company name
+and logo for identification purposes.
+
+Do not provide fully unbranded white-label deployments.
+
+Display "Powered by WASSAL DZ" on recipient-facing pages.
+
+SUBSCRIPTION CONTROL
+
+The Super Admin must be able to:
+
+- Activate subscriptions.
+- Suspend subscriptions.
+- Renew subscriptions.
+- Configure usage limits.
+- Configure driver limits.
+- Configure parcel limits.
+- Enable and disable paid features.
+- Manage free trials.
+- Monitor monthly recurring revenue.
+- Manage invoices and payments.
+- Monitor platform operating costs.
+
+Handle expired subscriptions with transparent notices,
+grace periods, safe completion of active deliveries
+and appropriate data export capabilities.
+
+CONTROLLED INTEGRATIONS
+
+External delivery management systems may connect
+through authorized, limited and monitored APIs.
+
+All proprietary processing must remain on WASSAL DZ
+servers.
+
+Do not distribute independent copies of core services.
+
+SECURITY ARCHITECTURE
+
+- Keep sensitive business logic on the backend.
+- Enforce subscription permissions server-side.
+- Enforce tenant isolation.
+- Protect infrastructure credentials.
+- Use private source code repositories.
+- Implement API usage monitoring.
+- Implement role-based access control.
+- Maintain audit logs and secure backups.
+- Protect recipient privacy and consent.
+
+PRODUCT VISION
+
+WASSAL DZ is the central technology platform that
+delivery companies rely on for precise delivery
+locations, intelligent dispatch and last-mile
+delivery operations.
+
+Build long-term customer retention through reliability,
+operational value, ease of use, continuous innovation
+and measurable delivery performance improvements.
