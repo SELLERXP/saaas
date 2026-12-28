@@ -35,7 +35,11 @@ export default function Picker({
     let closed = false;
     import("leaflet").then((L) => {
       if (closed || !el.current) return;
-      const m = (map.current = L.map(el.current).setView([36.75, 3.06], 10));
+      const m = (map.current = L.map(el.current, {
+        zoomAnimation: false,
+        fadeAnimation: false,
+        markerZoomAnimation: false,
+      }).setView([36.75, 3.06], 10));
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution:
@@ -51,12 +55,13 @@ export default function Picker({
         if (points.length)
           m.fitBounds(
             points.map((p) => [p.lat, p.lng]),
-            { maxZoom: 15, padding: [30, 30] },
+            { animate: false, maxZoom: 15, padding: [30, 30] },
           );
       } else m.on("click", (e) => P({ lat: e.latlng.lat, lng: e.latlng.lng }));
     });
     return () => {
       closed = true;
+      map.current?.stop();
       map.current?.remove();
       map.current = null;
     };

@@ -1,0 +1,537 @@
+.workspace {
+  background: #f5f7fa;
+  --card: white;
+  --focus: #e2f7ef;
+}
+.workspace.dark {
+  background: #0a111f;
+  --card: #111d30;
+  --focus: #103932;
+}
+.workspace header {
+  background: var(--card);
+}
+.workspace .bar {
+  height: 70px;
+  width: 100%;
+  padding-inline: 28px;
+}
+.console {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  min-height: calc(100vh - 70px);
+  font-size: 14px;
+}
+.console aside {
+  background: var(--card);
+  border-inline-end: 1px solid var(--line);
+  padding: 22px 14px;
+}
+.identity,
+.console .side button,
+.console .spread,
+.console .item,
+.kpis span,
+.demoBar,
+.finder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.identity {
+  padding: 0 8px 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.identity > span {
+  border-radius: 12px;
+  padding: 11px 14px;
+  background: #12233b;
+  color: white;
+  font-weight: 700;
+}
+.console small {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 500;
+  line-height: 1.6;
+}
+.console .side button {
+  background: none;
+  color: var(--sub);
+  justify-content: start;
+  font-size: 14px;
+  line-height: 1.3;
+  margin-bottom: 3px;
+  padding: 12px;
+  width: 100%;
+  border-radius: 9px;
+  transition: background 0.2s;
+}
+.console .side button:hover,
+.console .side button.selected,
+.console .item:hover,
+.demoBar {
+  color: var(--green);
+  background: var(--focus);
+  transform: none;
+}
+.console .side button i {
+  margin-inline-start: auto;
+}
+.desk {
+  min-width: 0;
+  padding: 24px clamp(16px, 3vw, 50px) 50px;
+  max-width: 1550px;
+  width: 100%;
+  margin-inline: auto;
+}
+.console .spread,
+.console .item {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.console .heading {
+  margin-block: 15px 24px;
+}
+.console h2 {
+  font-size: clamp(23px, 2.3vw, 32px);
+  line-height: 1.2;
+  margin: 5px 0;
+  letter-spacing: -0.04em;
+}
+html[dir="rtl"] .console h2,
+html[dir="rtl"] .demoHub h1 {
+  letter-spacing: 0;
+}
+.console h3 {
+  font-size: 16px;
+  margin: 5px 0 14px;
+  overflow-wrap: anywhere;
+}
+.console .box,
+.console .panel {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 3px 5px #223b5504;
+  margin: 0 0 16px;
+}
+.console button:not(.item):not(.box):not(.side button),
+.console .btn {
+  font-size: 13px;
+  padding: 11px 15px;
+  border-radius: 9px;
+  gap: 8px;
+}
+.console button.plain {
+  color: var(--green);
+}
+.console .kpis,
+.console .charts {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.console .kpis button {
+  display: block;
+  text-align: start;
+  padding: 18px;
+}
+.console .kpis strong {
+  font-size: clamp(19px, 1.9vw, 29px);
+  letter-spacing: -0.035em;
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 15px;
+}
+.console .kpis span {
+  font-size: 13px;
+  color: var(--sub);
+  gap: 10px;
+}
+.kpis svg,
+.demoHub button > svg:first-child {
+  background: var(--focus);
+  color: var(--green);
+  padding: 8px;
+  width: 35px;
+  height: 35px;
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+.kpis button:nth-child(2) svg {
+  background: #e6efff;
+  color: #356bd2;
+}
+.kpis button:nth-child(3) svg {
+  background: #f0eaff;
+  color: #7956cd;
+}
+.kpis button:nth-child(4) svg {
+  background: #fff3de;
+  color: #a66912;
+}
+.console .charts {
+  grid-template-columns: 1.8fr 1fr;
+}
+.console .charts small svg {
+  width: 15px;
+}
+.columns {
+  height: 183px;
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  gap: 4px;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 41px,
+    var(--line) 42px,
+    transparent 43px
+  );
+}
+.columns > div {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--sub);
+  width: 12%;
+}
+.columns > div > div {
+  width: min(64%, 36px);
+  background: #85dfbe;
+  border-radius: 6px 6px 2px 2px;
+}
+.columns > div:last-child > div {
+  background: #059669;
+}
+.console .ring {
+  width: 139px;
+  height: 139px;
+  margin: 17px auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.ring strong {
+  background: var(--card);
+  border-radius: 50%;
+  width: 78%;
+  height: 78%;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+.console .item {
+  background: transparent;
+  border-radius: 0;
+  color: inherit;
+  text-align: start;
+  width: 100%;
+  font-size: 13px;
+  padding: 15px 4px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.console .item > :first-child {
+  flex: 1;
+}
+.console .item small {
+  margin-top: 4px;
+}
+.console .item .badge,
+.console .shipment > b,
+.console .badge {
+  display: inline-block;
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: #e9eff7;
+  color: #345574;
+  font-size: 12px;
+}
+.console .badge.delivered,
+.console .badge.ready,
+.console .shipment > b {
+  background: #dff8ea;
+  color: #046647;
+}
+.console .badge.waiting {
+  background: #fff2d6;
+  color: #8b5002;
+}
+.console .badge.failed,
+.console .badge.returned,
+.console .notice.bad {
+  background: #ffe7e5;
+  color: #a53832;
+}
+.console .badge.transit {
+  background: #e3edff;
+  color: #275ea9;
+}
+.console .shortcuts,
+.console .tools,
+.console .finder,
+.console .notice,
+.demoBar {
+  margin-bottom: 18px;
+}
+.console .notice,
+.demoBar {
+  padding: 12px 18px;
+  border-radius: 10px;
+  color: var(--green);
+  background: var(--focus);
+  font-weight: 600;
+}
+.console .notice {
+  position: sticky;
+  top: 6px;
+  z-index: 3;
+}
+.console .controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.console .controls label {
+  flex: 1 1 145px;
+  min-width: 0;
+}
+.console .controls label:has(input[type="checkbox"]) {
+  flex: 0 0 auto;
+  padding-bottom: 6px;
+}
+.console .controls input,
+.console .controls select,
+.console .finder input,
+.console .tools input,
+.console .tools select {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.console .controls select {
+  display: block;
+  width: 100%;
+}
+.console .controls input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #059669;
+  vertical-align: middle;
+  margin-inline-end: 6px;
+}
+.console .invoice {
+  margin-top: 16px;
+}
+.console summary {
+  font-weight: 650;
+  cursor: pointer;
+  color: var(--green);
+}
+.console details[open] summary {
+  margin-bottom: 12px;
+}
+.console .tools input:not([type="checkbox"]) {
+  width: auto;
+  flex: 1;
+  min-width: 100px;
+}
+.console .tools select {
+  width: auto;
+  max-width: 50%;
+}
+.console .item > span,
+.console .item > b,
+.console .shipment > div {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.console p {
+  font-size: 14px;
+  margin: 12px 0 16px;
+}
+.demoNav {
+  color: var(--green);
+}
+.demoHub {
+  padding: 9vh 0;
+  max-width: 1030px;
+}
+.demoHub h1 {
+  font-size: clamp(32px, 5vw, 54px);
+}
+.demoHub .panel {
+  display: grid;
+  justify-content: stretch;
+  text-align: start;
+  gap: 12px;
+  padding: 28px;
+}
+.demoHub button:hover {
+  border-color: #059669;
+}
+.demoHub button > svg:first-child {
+  background: #def8ed;
+  width: 50px;
+  height: 50px;
+  padding: 12px;
+}
+.demoHub button h3 {
+  font-size: 23px;
+  margin: 12px 0 0;
+}
+.demoHub button span {
+  color: var(--sub);
+}
+.demoHub button svg:last-child {
+  justify-self: end;
+}
+.demoHub > a {
+  display: inline-block;
+  margin-top: 25px;
+  color: var(--green);
+}
+@media (max-width: 1100px) {
+  .console {
+    grid-template-columns: 196px minmax(0, 1fr);
+  }
+  .console .kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .console .charts {
+    grid-template-columns: 1.4fr 1fr;
+  }
+}
+@media (max-width: 850px) {
+  .console {
+    display: block;
+  }
+  .workspace .bar {
+    padding: 0 16px;
+    height: 60px;
+  }
+  .console aside {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .console .identity {
+    display: none;
+  }
+  .console .side {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+  }
+  .console .side button {
+    flex: none;
+    width: auto;
+    margin: 0;
+    padding: 10px;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .desk {
+    padding-top: 14px;
+  }
+  .console .charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .console .kpis {
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 12px;
+  }
+  .console .kpis button {
+    padding: 13px;
+    margin: 0;
+  }
+  .console .kpis span {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .console .kpis svg {
+    width: 27px;
+    height: 27px;
+    padding: 5px;
+  }
+  .console .box {
+    padding: 15px;
+  }
+  .console .item {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .console .item > svg {
+    display: none;
+  }
+  .console .item small {
+    font-size: 11px;
+  }
+  .console .item .badge {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+  .console .charts {
+    gap: 0;
+  }
+  .console .heading {
+    margin-bottom: 15px;
+  }
+  .console .heading .row {
+    gap: 5px;
+  }
+  .console .heading .row button:not(.box) {
+    padding: 9px;
+  }
+  .console .controls label {
+    flex: 1 1 100%;
+  }
+  .console .shortcuts {
+    gap: 6px;
+  }
+  .console .shortcuts button.light {
+    padding: 8px;
+  }
+  .console .tools {
+    flex-wrap: nowrap;
+  }
+  .console .shipment {
+    padding: 15px;
+  }
+  .console .shipment select {
+    max-width: 100%;
+  }
+}
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .printing,
+  .printing * {
+    visibility: visible;
+  }
+  .printing {
+    position: absolute;
+    top: 1cm;
+    left: 1cm;
+    width: 90%;
+  }
+  .printing button,
+  .printing button * {
+    visibility: hidden;
+  }
+}

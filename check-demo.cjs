@@ -1,0 +1,74 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const base = process.env.BASE_URL || "http://127.0.0.1:3000";
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
+    args: ["--no-sandbox"],
+  });
+  try {
+    const p = await browser.newPage({
+      viewport: { width: 1400, height: 1050 },
+    });
+    await p.addInitScript(() => (localStorage.lang = "1"));
+    p.setDefaultTimeout(45000);
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("dialog", (d) => d.accept());
+    p.on("response", (r) => {
+      if (r.status() >= 400 && r.url().includes("/v1/"))
+        console.log(r.status(), r.url());
+    });
+    for (const [i, role] of ["owner", "admin", "driver"].entries()) {
+      if (i === 2) await p.setViewportSize({ width: 390, height: 844 });
+      await p.goto(base + "/demo");
+      await p.waitForSelector("body[data-ready]");
+      await p.locator(".demoHub button").nth(i).click();
+      await p.waitForSelector(".kpis");
+      console.log(role, p.url());
+      await p.screenshot({ path: "/tmp/" + role + "6.png", fullPage: true });
+      const ids = await p
+        .locator("[data-nav]")
+        .evaluateAll((els) => els.map((e) => e.dataset.nav));
+      for (const id of ids) {
+        await p.locator('[data-nav="' + id + '"]').click();
+        await p.waitForSelector('[data-nav="' + id + '"].selected');
+        if (await p.evaluate(() => document.body.scrollWidth > innerWidth + 1))
+          console.log("overflow", role, id);
+        if (id === "6") {
+          await p.locator(".desk .box button").first().click();
+          await p.waitForSelector(".notice");
+          console.log(await p.locator(".notice").innerText());
+          assert.equal(await p.locator(".bad").count(), 0);
+        }
+      }
+      await p.getByLabel("Notifications").click();
+      await p.locator(".desk .box .item").first().waitFor();
+      assert.deepEqual(errors, []);
+      console.log("checked", ids.length);
+    }
+    for (const role of ["admin", "driver", "owner"]) {
+      const response = await p.request.get(base + "/sandbox/v1/dashboard", {
+        headers: { "x-demo-view": role },
+      });
+      assert.equal((await response.json()).u.role, role);
+    }
+    assert.equal(
+      (await p.request.get(base + "/api/v1/dashboard")).status(),
+      401,
+    );
+    await p.goto(base + "/demo");
+    await p.waitForSelector("body[data-ready]");
+    await p.locator(".demoHub button").last().click();
+    await p.locator(".leaflet-container").click();
+    await p.check("[type=checkbox]");
+    await p.locator("form button").last().click();
+    await p.getByText("تم تأكيد العنوان").waitFor();
+    assert.deepEqual(errors, []);
+    console.log(
+      "verified independent demo sessions, recipient confirmation and real data isolation",
+    );
+  } finally {
+    await browser.close();
+  }
+})();

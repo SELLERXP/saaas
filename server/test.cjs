@@ -93,6 +93,45 @@ test("recipient consent, isolation, dispatch and COD", async (t) => {
   await call(driver, url + "/status", { status: "delivered", paid: true });
   assert.equal((await call(a, "dashboard")).parcels[0].paid, true);
   const owner = (await call("", "login", auth("owner"))).cookie;
+  const cid = (await call(a, "dashboard")).u.company;
+  await call("", "switch", { role: "owner" }, 401);
+  await call(driver, "dispatch", {}, 403);
+  await call(a, "settle/" + p.id, {});
+  await call(b, "settle/" + p.id, {}, 409);
+  await call(a, "availability/" + d.id, { available: true, zone: "Oran" });
+  const extra = await call(a, "parcels", {
+    customer: "Test",
+    city: "Oran",
+    amount: 300,
+    phone: "0555555555",
+  });
+  await call("", extra.link.slice(1), point);
+  assert.equal((await call(a, "dispatch", {})).assigned, 1);
+  assert.equal(
+    (await call(driver, "dashboard")).parcels.find((x) => x.id === extra.id)
+      .stop_no,
+    1,
+  );
+  await call(owner, "companies/" + cid, {
+    name: "Atlas",
+    plan: "Starter",
+    cap: 1000,
+    expires: null,
+    active: true,
+    trial: false,
+  });
+  await call(owner, "bills", { company: cid });
+  await call(owner, "bills", { company: cid }, 409);
+  const invoice = (await call(a, "dashboard")).bills[0];
+  assert.equal(invoice.amount, 5000);
+  assert.equal((await call(b, "dashboard")).bills.length, 0);
+  await call(owner, "bills/" + invoice.id, {});
+  assert.ok((await call(a, "dashboard")).bills[0].paid);
+  await call(driver, "tickets", { body: "help" });
+  const ticket = (await call(owner, "dashboard")).tickets[0];
+  await call(owner, "tickets/" + ticket.id, { reply: "OK" });
+  assert.equal((await call(driver, "dashboard")).tickets[0].reply, "OK");
+  assert.equal((await call(b, "dashboard")).tickets.length, 0);
   await call(owner, "companies/" + (await call(a, "dashboard")).u.company, {
     cap: 10,
     active: false,

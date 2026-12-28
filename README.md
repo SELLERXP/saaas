@@ -1,5 +1,7 @@
 # WASSAL DZ
 
+[لوحة المالك](docs/owner.png) · [لوحة الشركة](docs/company.png) · [لوحة السائق](docs/driver.png) — صور من الاختبارات ببيانات وهمية.
+
 نسخة تطوير محلية. استعمل بيانات وهمية فقط. لتشغيل الموقع والخادم ثبّت Node.js 24 ثم نفّذ الأوامر التالية من مجلد المشروع.
 
 ```sh
@@ -42,3 +44,19 @@ Create a company key under Import Excel / API. Keep the one-time secret on the s
 ```
 
 Set preview to false to create. Each API order requires a stable externalId unique per company. Replays skip existing IDs, including changed payloads. Read results by zero-based index even on HTTP 200. Errors contain invalid field names, duplicate or quota. Successful rows return id, ref and a private link path. Prefix it with the public HTTPS origin. Delivery of links by SMS or WhatsApp requires a separate sender. A local installation needs a reachable endpoint before an outside system can call it.
+
+## تشغيل اللوحات الثلاث على Windows
+
+أوقف الخادم القديم من PowerShell بواسطة Ctrl+C. شغّل الأمر التالي من المجلد القديم الذي يحتوي على package.json إذا أردت نسخ بياناته عند أول تحديث. يحتاج إلى Node.js 24 واتصال بالإنترنت.
+
+```powershell
+Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/SELLERXP/saaas/wassal-core/update.cjs' -OutFile "$env:TEMP\wassal-update.cjs" -ErrorAction Stop; node "$env:TEMP\wassal-update.cjs"
+```
+
+ينزّل هذا الأمر كود الفرع ويشغله محلياً. راجع update.cjs قبل تشغيله. لا تستخدمه مع قاعدة PostgreSQL خارجية. يحفظ الإصدارات تحت مجلد WASSAL-DZ في حساب Windows. ينشئ مجلد data مستقلاً وينسخ إليه .local-db من مجلد التشغيل عند أول تثبيت فقط إن وجدها. إذا لم يجدها يبدأ بقاعدة فارغة ولا يغيّر القديمة. لا يدمج قواعد مختلفة. احتفظ بنسخة احتياطية مستقلة. شغّل START.cmd داخل مجلد WASSAL-DZ لفتح الإصدار المثبت لاحقاً.
+
+- عند تشغيل التطوير افتح http://127.0.0.1:3000/demo لتجربة المالك والشركة والسائق والمستلم. لكل دور جلسة تجريبية مستقلة. البيانات مشتركة بين أدوار التجربة وتختفي عند إيقاف الخادم. لا تستخدم بيانات حقيقية في التجربة.
+- لحساباتك المحلية افتح /login. يحدد الخادم الصلاحيات. المالك على /super-admin، الشركة على /dashboard، والسائق على /driver. حساب المالك يُنشأ بالمتغيرات الموضحة أعلاه عند أول تهيئة. لا تمنح صفحة التجربة أي صلاحيات على قاعدة الحسابات الفعلية.
+- في لوحة الشركة اكتب البلديات مفصولة بفاصلة إنجليزية في قسم السائقين. اترك الحقل فارغاً لتغطية كل البلديات. اختر التوزيع لتعيين الطرود المؤكدة وترتيب التوقفات. تعتمد المطابقة على اسم البلدية وترتيب تقريبي بالمسافة الجغرافية، دون معلومات حركة المرور. يظهر ترتيب التوقفات في الجولات.
+- الباقة تضبط سقف الطلبات عند اختيارها. تغيير سعرها يؤثر على الفواتير الجديدة. الدفع تأكيد يدوي لوصول الأموال. سجّل فاتورة الشهر مرة واحدة لكل شركة. لا تجمع المنصة المال عبر بوابة دفع.
+- أوامر التطوير تشغّل الخادم المحلي على 4100 وخادماً تجريبياً بقاعدة مؤقتة على 4101. لا يبدأ خادم التجربة في npm start. اختبارات الواجهة المحلية من جذر المشروع هي node check-demo.cjs وnode check.cjs بمتصفح Chromium على Linux.

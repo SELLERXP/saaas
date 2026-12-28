@@ -31,32 +31,8 @@ import {
 } from "lucide-react";
 import Picker from "../picker";
 import { api } from "../api";
-type Parcel = {
-  id: string;
-  ref: string;
-  customer: string;
-  city: string;
-  address?: string;
-  external_id?: string;
-  phone: string;
-  lat: number;
-  lng: number;
-  status: string;
-  note: string;
-  amount: number;
-  paid: boolean;
-  driver: string;
-  reason: string;
-};
-type Person = { id: string; name: string; email: string };
-type Company = Person & { cap: number; active: boolean; total: number };
-type Data = {
-  u: Person & { role: string; brand: string; active: boolean };
-  drivers: Person[];
-  parcels: Parcel[];
-  companies: Company[];
-  leads: Person[];
-};
+import Console, { Demo, type Data } from "../console";
+import { routeFor, isDemo } from "../api";
 function Logo() {
   return (
     <a className="logo" href="/" dir="ltr">
@@ -86,13 +62,13 @@ export default function Page() {
     [done, F] = useState(false),
     [busy, B] = useState(false),
     [step, S] = useState(2),
-    [tab, T] = useState(0),
+    [tab, T] = useState(5),
     [filter, H] = useState(""),
     [link, K] = useState(""),
     [query, Q] = useState("");
   const t = (fr: string, ar: string, en: string) => [fr, ar, en][lang],
     loc = path.startsWith("/location/"),
-    dash = path === "/dashboard",
+    dash = ["/dashboard", "/super-admin", "/driver"].includes(path),
     login = path === "/login",
     register = path === "/register";
   const steps = [
@@ -101,6 +77,7 @@ export default function Page() {
     t("Guidez le livreur", "وجّه السائق", "Guide the driver"),
   ];
   const labels: Record<string, string> = {
+    returned: t("Retourné", "تم الإرجاع", "Returned"),
     waiting: t("Position requise", "بانتظار الموقع", "Awaiting pin"),
     ready: t("À attribuer", "جاهز للتعيين", "Ready"),
     assigned: t("Attribué", "تم التعيين", "Assigned"),
@@ -136,16 +113,23 @@ export default function Page() {
         ),
     );
   async function refresh() {
-    I(await api("dashboard"));
+    const next = await api("dashboard");
+    if (routeFor(next.u.role) !== path) {
+      location.replace(routeFor(next.u.role) + location.search);
+      return;
+    }
+    I(next);
   }
   useEffect(() => {
     document.body.dataset.ready = "true";
-    L(Number(localStorage.lang || 0));
+    L(Number(localStorage.lang ?? (isDemo() ? 1 : 0)));
     D(localStorage.dark === "true");
     if (!dash) return;
     const load = () =>
       refresh().catch((e) =>
-        e.message === "401" ? location.replace("/login") : error(e),
+        e.message === "401"
+          ? location.replace(isDemo() ? "/demo" : "/login")
+          : error(e),
       );
     load();
     const timer = setInterval(load, 8000);
@@ -162,14 +146,15 @@ export default function Page() {
     try {
       const r = await api(url, data);
       if (login || register || url === "logout") {
-        location.href = url === "logout" ? "/" : "/dashboard";
+        location.href =
+          url === "logout" ? (isDemo() ? "/demo" : "/") : routeFor(r.role);
         return;
       }
       if (r.link) K(location.origin + r.link);
       if (dash) {
         await refresh();
         form?.reset();
-        T(0);
+        T(url === "drivers" ? 2 : 0);
         H("");
         Q("");
       } else F(true);
@@ -244,7 +229,7 @@ export default function Page() {
     </section>
   );
   return (
-    <main className={dark ? "dark" : ""}>
+    <main className={(dark ? "dark " : "") + (dash ? "workspace" : "")}>
       <header>
         <div className="wrap bar">
           <Logo />
@@ -283,6 +268,14 @@ export default function Page() {
                 ))}
               </select>
             </label>
+            {process.env.NEXT_PUBLIC_DEMO === "yes" &&
+              !dash &&
+              !loc &&
+              path !== "/demo" && (
+                <a className="demoNav" href="/demo">
+                  {t("Démo", "تجربة", "Demo")}
+                </a>
+              )}
             {dash ? (
               <button className="plain" onClick={() => act("logout")}>
                 <LogOut />
@@ -449,6 +442,8 @@ export default function Page() {
             </a>
           </section>
         </>
+      ) : path === "/demo" && process.env.NEXT_PUBLIC_DEMO === "yes" ? (
+        <Demo t={t} />
       ) : loc ? (
         <Picker token={path.split("/")[2]} t={t} />
       ) : !dash ? (
@@ -479,326 +474,233 @@ export default function Page() {
       ) : !info ? (
         <p>…</p>
       ) : (
-        <section className="wrap space">
-          <small>
-            {u?.brand || "WASSAL DZ"} / {u?.role}
-          </small>
-          <h2>{u?.name}</h2>
-          {u?.role === "owner" ? (
-            <>
-              <h3>{name}</h3>
-              {info.companies.map((c) => (
-                <form
-                  method="post"
-                  className="panel row"
-                  key={c.id}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const d = new FormData(e.currentTarget);
-                    act("companies/" + c.id, {
-                      cap: Number(d.get("cap")),
-                      active: d.has("active"),
-                    });
+        <Console
+          key={u?.id}
+          data={info}
+          tab={tab}
+          go={(n, status, q) => {
+            T(n);
+            H(status || "");
+            Q(q || "");
+            E("");
+          }}
+          labels={labels}
+          refresh={refresh}
+          t={t}
+        >
+          {link && (
+            <section className="panel">
+              <b>
+                {t(
+                  "Lien privé · 48 h",
+                  "رابط خاص · 48 ساعة",
+                  "Private link · 48 h",
+                )}
+              </b>
+              <input readOnly value={link} onFocus={(e) => e.target.select()} />
+              <div className="row">
+                <button
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(link);
+                      F(true);
+                      setTimeout(() => F(false), 2200);
+                    } catch {
+                      E("Copy manually");
+                    }
                   }}
                 >
-                  <b>
-                    {c.name} · {c.total}
-                  </b>
-                  <label>
-                    Quota
-                    <input
-                      type="number"
-                      min="1"
-                      name="cap"
-                      defaultValue={c.cap}
-                    />
-                  </label>
-                  <label>
-                    Active
-                    <input
-                      name="active"
-                      type="checkbox"
-                      defaultChecked={c.active}
-                    />
-                  </label>
-                  <button>
-                    <Check />
-                  </button>
-                </form>
-              ))}
-              <h3>Démo</h3>
-              {info.leads.map((l) => (
-                <p key={l.id}>
-                  {l.name} · {l.email}
-                </p>
-              ))}
+                  {done ? <Check /> : <Copy />}
+                </button>
+                <a
+                  className="btn"
+                  href={"https://wa.me/?text=" + encodeURIComponent(link)}
+                >
+                  WhatsApp
+                </a>
+                <button className="light" onClick={() => K("")}>
+                  ×
+                </button>
+              </div>
+            </section>
+          )}
+          {tab === 3 ? (
+            <Importer refresh={refresh} t={t} />
+          ) : tab === 4 ? (
+            <form method="post" className="panel" onSubmit={submit("parcels")}>
+              {field("customer", t("Destinataire", "المستلم", "Recipient"))}
+              {field("phone", t("Téléphone", "الهاتف", "Phone"), "tel")}
+              {field("city", t("Commune", "البلدية", "Town"))}
+              <input
+                name="address"
+                placeholder={t("Adresse", "العنوان", "Address")}
+                maxLength={300}
+              />
+              {field("amount", "COD · DZD", "number")}
+              <button disabled={busy}>
+                {tabs[4]}
+                <Plus />
+              </button>
+            </form>
+          ) : tab === 2 ? (
+            <>
+              <form
+                method="post"
+                className="panel"
+                onSubmit={submit("drivers")}
+              >
+                {field("name", t("Nom", "الاسم", "Name"))}
+                {field("email", "Email", "email")}
+                {field("password", pass, "password")}
+                <button disabled={busy}>
+                  <Plus />
+                  {tabs[2]}
+                </button>
+              </form>
             </>
           ) : (
             <>
-              {!u?.active && (
-                <p>
-                  {t("Compte suspendu", "الحساب موقوف", "Account suspended")}
-                </p>
-              )}
-              <div className="trio metrics">
-                {[tabs[0], labels.delivered, "COD · DZD"].map((v, i) => (
-                  <section className="panel" key={v}>
-                    {v}
-                    <h2>
-                      {
-                        [
-                          parcels.length,
-                          parcels.filter((p) => p.paid).length,
-                          parcels
-                            .reduce((a, p) => a + (p.paid ? p.amount : 0), 0)
-                            .toLocaleString(),
-                        ][i]
-                      }
-                    </h2>
-                  </section>
-                ))}
-              </div>
-              <div className="row tabs">
-                {tabs.slice(0, admin ? 5 : 2).map((v, i) => (
-                  <button
-                    key={v}
-                    className={tab === i ? "" : "light"}
-                    onClick={() => {
-                      T(i);
-                      E("");
-                    }}
-                  >
-                    {i === 4 && <Plus />}
-                    {v}
-                  </button>
-                ))}
-              </div>
-              {link && (
-                <section className="panel">
-                  <b>
-                    {t(
-                      "Lien privé · 48 h",
-                      "رابط خاص · 48 ساعة",
-                      "Private link · 48 h",
-                    )}
-                  </b>
-                  <input
-                    readOnly
-                    value={link}
-                    onFocus={(e) => e.target.select()}
-                  />
-                  <div className="row">
-                    <button
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(link);
-                          F(true);
-                          setTimeout(() => F(false), 2200);
-                        } catch {
-                          E("Copy manually");
-                        }
-                      }}
-                    >
-                      {done ? <Check /> : <Copy />}
-                    </button>
-                    <a
-                      className="btn"
-                      href={"https://wa.me/?text=" + encodeURIComponent(link)}
-                    >
-                      WhatsApp
-                    </a>
-                    <button className="light" onClick={() => K("")}>
-                      ×
-                    </button>
-                  </div>
-                </section>
-              )}
-              {tab === 3 ? (
-                <Importer refresh={refresh} t={t} />
-              ) : tab === 4 ? (
-                <form
-                  method="post"
-                  className="panel"
-                  onSubmit={submit("parcels")}
-                >
-                  {field("customer", t("Destinataire", "المستلم", "Recipient"))}
-                  {field("phone", t("Téléphone", "الهاتف", "Phone"), "tel")}
-                  {field("city", t("Commune", "البلدية", "Town"))}
-                  <input
-                    name="address"
-                    placeholder={t("Adresse", "العنوان", "Address")}
-                    maxLength={300}
-                  />
-                  {field("amount", "COD · DZD", "number")}
-                  <button disabled={busy}>
-                    {tabs[4]}
-                    <Plus />
-                  </button>
-                </form>
-              ) : tab === 2 ? (
-                <>
-                  <form
-                    method="post"
-                    className="panel"
-                    onSubmit={submit("drivers")}
-                  >
-                    {field("name", t("Nom", "الاسم", "Name"))}
-                    {field("email", "Email", "email")}
-                    {field("password", pass, "password")}
-                    <button disabled={busy}>
-                      <Plus />
-                      {tabs[2]}
-                    </button>
-                  </form>
-                  {info.drivers.map((d) => (
-                    <section className="panel" key={d.id}>
-                      {d.name} · {d.email}
-                    </section>
+              <div className="row tools">
+                <input
+                  placeholder={t("Recherche…", "بحث…", "Search…")}
+                  value={query}
+                  onChange={(e) => Q(e.target.value)}
+                />
+                <select value={filter} onChange={(e) => H(e.target.value)}>
+                  <option value="">{t("Tous", "الكل", "All")}</option>
+                  {Object.entries(labels).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
                   ))}
-                </>
+                </select>
+              </div>
+              {tab === 1 ? (
+                <Picker points={visible.filter((p) => p.lat)} t={t} />
+              ) : !visible.length ? (
+                <p>{t("Aucun colis", "لا توجد طرود", "No parcels")}</p>
               ) : (
-                <>
-                  <div className="row tools">
-                    <input
-                      placeholder={t("Recherche…", "بحث…", "Search…")}
-                      value={query}
-                      onChange={(e) => Q(e.target.value)}
-                    />
-                    <select value={filter} onChange={(e) => H(e.target.value)}>
-                      <option value="">{t("Tous", "الكل", "All")}</option>
-                      {Object.entries(labels).map(([k, v]) => (
-                        <option key={k} value={k}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  {tab === 1 ? (
-                    <Picker points={visible.filter((p) => p.lat)} t={t} />
-                  ) : !visible.length ? (
-                    <p>{t("Aucun colis", "لا توجد طرود", "No parcels")}</p>
-                  ) : (
-                    visible.map((p) => (
-                      <section className="panel shipment" key={p.id}>
-                        <div>
-                          <small>
-                            {p.ref}{" "}
-                            {p.external_id?.startsWith("auto:")
-                              ? ""
-                              : p.external_id}
-                          </small>
-                          <h3>
-                            {p.customer} · {p.city}
-                          </h3>
-                          <div>{p.address}</div>
-                          {p.note} {p.reason}
-                          <div className="row">
-                            <a href={"tel:" + p.phone}>{p.phone}</a> ·{" "}
-                            {p.amount} DZD
-                          </div>
-                        </div>
-                        <b>{labels[p.status]}</b>
-                        <div className="row">
-                          {p.lat && (
-                            <a
-                              className="btn light"
-                              href={
-                                "https://www.google.com/maps/dir/?api=1&destination=" +
-                                p.lat +
-                                "," +
-                                p.lng
-                              }
-                            >
-                              <Navigation />
-                              Maps
-                            </a>
-                          )}
-                          {admin ? (
-                            p.status === "waiting" ? (
-                              <button
-                                onClick={() =>
-                                  act("parcels/" + p.id + "/location-request")
-                                }
-                              >
-                                <Link2 />
-                                {t("Renouveler", "تجديد", "Renew")}
-                              </button>
-                            ) : ["ready", "failed", "assigned"].includes(
-                                p.status,
-                              ) ? (
-                              info.drivers.length ? (
-                                <select
-                                  value={p.driver || ""}
-                                  onChange={(e) =>
-                                    act("parcels/" + p.id + "/assign", {
-                                      driver: e.target.value,
-                                    })
-                                  }
-                                >
-                                  <option disabled value="">
-                                    {tabs[2]}
-                                  </option>
-                                  {info.drivers.map((d) => (
-                                    <option key={d.id} value={d.id}>
-                                      {d.name}
-                                    </option>
-                                  ))}
-                                </select>
-                              ) : (
-                                <button onClick={() => T(2)}>
-                                  + {tabs[2]}
-                                </button>
-                              )
-                            ) : null
-                          ) : p.status === "assigned" ? (
-                            <button
-                              onClick={() =>
-                                act("parcels/" + p.id + "/status", {
-                                  status: "transit",
+                visible.map((p) => (
+                  <section className="panel shipment" key={p.id}>
+                    <div>
+                      <small>
+                        {p.ref}{" "}
+                        {p.external_id?.startsWith("auto:")
+                          ? ""
+                          : p.external_id}
+                      </small>
+                      <h3>
+                        {p.customer} · {p.city}
+                      </h3>
+                      <div>{p.address}</div>
+                      {p.note} {p.reason}
+                      <div className="row">
+                        <a href={"tel:" + p.phone}>{p.phone}</a> · {p.amount}{" "}
+                        DZD
+                      </div>
+                    </div>
+                    <b>{labels[p.status]}</b>
+                    <div className="row">
+                      {p.lat && (
+                        <a
+                          className="btn light"
+                          href={
+                            "https://www.google.com/maps/dir/?api=1&destination=" +
+                            p.lat +
+                            "," +
+                            p.lng
+                          }
+                        >
+                          <Navigation />
+                          Maps
+                        </a>
+                      )}
+                      {admin ? (
+                        p.status === "waiting" ? (
+                          <button
+                            onClick={() =>
+                              act("parcels/" + p.id + "/location-request")
+                            }
+                          >
+                            <Link2 />
+                            {t("Renouveler", "تجديد", "Renew")}
+                          </button>
+                        ) : ["ready", "failed", "assigned"].includes(
+                            p.status,
+                          ) ? (
+                          info.drivers.length ? (
+                            <select
+                              value={p.driver || ""}
+                              onChange={(e) =>
+                                act("parcels/" + p.id + "/assign", {
+                                  driver: e.target.value,
                                 })
                               }
                             >
-                              {labels.transit}
-                            </button>
-                          ) : p.status === "transit" ? (
-                            <>
-                              <button
-                                onClick={() =>
-                                  confirm("COD · " + p.amount + " DZD ?") &&
-                                  act("parcels/" + p.id + "/status", {
-                                    status: "delivered",
-                                    paid: true,
-                                  })
-                                }
-                              >
-                                {labels.delivered}
-                              </button>
-                              <button
-                                className="light"
-                                onClick={() => {
-                                  const reason = prompt(
-                                    t("Motif", "السبب", "Reason"),
-                                  );
-                                  if (reason)
-                                    act("parcels/" + p.id + "/status", {
-                                      status: "failed",
-                                      reason,
-                                    });
-                                }}
-                              >
-                                {labels.failed}
-                              </button>
-                            </>
-                          ) : null}
-                        </div>
-                      </section>
-                    ))
-                  )}
-                </>
+                              <option disabled value="">
+                                {tabs[2]}
+                              </option>
+                              {info.drivers.map((d) => (
+                                <option
+                                  disabled={!d.available}
+                                  key={d.id}
+                                  value={d.id}
+                                >
+                                  {d.name}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <button onClick={() => T(2)}>+ {tabs[2]}</button>
+                          )
+                        ) : null
+                      ) : p.status === "assigned" ? (
+                        <button
+                          onClick={() =>
+                            act("parcels/" + p.id + "/status", {
+                              status: "transit",
+                            })
+                          }
+                        >
+                          {labels.transit}
+                        </button>
+                      ) : p.status === "transit" ? (
+                        <>
+                          <button
+                            onClick={() =>
+                              confirm("COD · " + p.amount + " DZD ?") &&
+                              act("parcels/" + p.id + "/status", {
+                                status: "delivered",
+                                paid: true,
+                              })
+                            }
+                          >
+                            {labels.delivered}
+                          </button>
+                          <button
+                            className="light"
+                            onClick={() => {
+                              const reason = prompt(
+                                t("Motif", "السبب", "Reason"),
+                              );
+                              if (reason)
+                                act("parcels/" + p.id + "/status", {
+                                  status: "failed",
+                                  reason,
+                                });
+                            }}
+                          >
+                            {labels.failed}
+                          </button>
+                        </>
+                      ) : null}
+                    </div>
+                  </section>
+                ))
               )}
             </>
           )}
-        </section>
+        </Console>
       )}
     </main>
   );

@@ -19,6 +19,13 @@ function check(ok, status = 403) {
   if (!ok) throw Object.assign(Error(), { status });
 }
 async function start() {
+  const demo = process.env.WASSAL_DEMO === "isolated";
+  if (
+    demo &&
+    (process.env.DATABASE_URL || process.env.DATA_DIR !== "memory://")
+  )
+    throw Error("Demo requires isolated memory storage");
+
   const db = process.env.DATABASE_URL
     ? new (require("pg").Pool)({ connectionString: process.env.DATABASE_URL })
     : new (require("@electric-sql/pglite").PGlite)(
@@ -45,6 +52,7 @@ async function start() {
     );
   }
   if (
+    !demo &&
     process.env.OWNER_PASSWORD &&
     !(await one("select id from users where role='owner'"))
   )
@@ -58,6 +66,9 @@ async function start() {
       null,
     );
   const importOrders = require("./import.cjs")({ db, id, token, hash, check });
+  const roles = demo
+    ? await require("./demo.cjs")({ account, rows, id, token })
+    : null;
   class Api {}
   Module({})(Api);
   const app = await NestFactory.create(Api, { logger: false });
@@ -68,7 +79,7 @@ async function start() {
     express.json({ limit: "2mb" }),
     async (req, res) => {
       res.set("Cache-Control", "no-store");
-      const b = req.body || {},
+      let b = req.body || {},
         send = (x) => res.json(x || { ok: true }),
         path = req.path.split("/"),
         [, route, key, action] = path,
@@ -100,6 +111,35 @@ async function start() {
             email.parse(b.email),
           );
           return send();
+        }
+        const cookieName = demo
+          ? "wdz_demo_" +
+            z
+              .enum(["owner", "admin", "driver"])
+              .parse(req.headers["x-demo-view"] || "admin")
+          : "wdz";
+        if (post && route === "sample-recipient" && demo) {
+          const admin = await one(
+            "select company from users where email=$1",
+            roles.admin.email,
+          );
+          return send(
+            await importOrders(
+              admin.company,
+              {
+                customer: "Yasmina K.",
+                city: "Hydra",
+                address: "Alger",
+                phone: "0555000085",
+                amount: 2400,
+              },
+              true,
+            ),
+          );
+        }
+        if (post && route === "switch" && demo) {
+          b = roles[z.enum(["admin", "owner", "driver"]).parse(b.role)];
+          route = "login";
         }
         if (post && route === "register") {
           const c = id();
@@ -136,7 +176,7 @@ async function start() {
             hash(s),
             user.id,
           );
-          res.cookie("wdz", s, {
+          res.cookie(demo ? "wdz_demo_" + user.role : cookieName, s, {
             httpOnly: true,
             sameSite: "lax",
             secure: process.env.SECURE_COOKIE === "true",
@@ -147,7 +187,7 @@ async function start() {
         }
         if (route === "location" && key) {
           const where =
-            "token=$1 and expires>now() and status='waiting' and company in (select id from companies where active)";
+            "token=$1 and expires>now() and status='waiting' and company in (select id from companies where active and (expires is null or expires>=current_date))";
           if (!post) {
             const info = await one(
               "select ref,city,address,(select name from companies where id=company) as name from parcels where " +
@@ -180,55 +220,42 @@ async function start() {
           return send();
         }
         const sh = hash(
-          req.headers.cookie?.match(/(?:^|; )wdz=([^;]+)/)?.[1] || "",
+          req.headers.cookie?.match(
+            new RegExp("(?:^|; )" + cookieName + "=([^;]+)"),
+          )?.[1] || "",
         );
         const u = await one(
-          "select u.id,u.name,u.role,u.company,c.name as brand,c.active from users u join sessions s on s.uid=u.id left join companies c on c.id=u.company where s.hash=$1 and s.expires>now()",
+          "select u.id,u.name,u.role,u.email,u.zone,u.available,u.company,c.name as brand,c.plan,c.cap,c.expires::text,c.trial,(c.active and (c.expires is null or c.expires>=current_date)) as active from users u join sessions s on s.uid=u.id left join companies c on c.id=u.company where s.hash=$1 and s.expires>now()",
           sh,
         );
         check(u, 401);
         if (route === "logout" && post) {
           await rows("delete from sessions where hash=$1", sh);
-          res.clearCookie("wdz");
+          res.clearCookie(cookieName);
           return send();
         }
-        if (u.role === "owner") {
-          if (route === "companies" && post) {
-            await rows(
-              "update companies set active=$2,cap=$3 where id=$1",
-              z.uuid().parse(key),
-              z.boolean().parse(b.active),
-              z.number().int().positive().max(100000).parse(b.cap),
-            );
-            return send();
-          }
-          return send({
-            u,
-            companies: await rows(
-              "select c.*,(select count(*) from parcels where company=c.id) as total from companies c",
-            ),
-            leads: await rows("select * from leads order by created desc"),
-          });
-        }
+        const operation = await require("./operations.cjs")({
+          u,
+          b,
+          route,
+          key,
+          rows,
+          one,
+          check,
+          post,
+          account,
+          id,
+        });
+        if (operation) return send(operation);
         const c = u.company,
           admin = u.role === "admin";
-        if (route === "dashboard" && !post)
-          return send({
-            u,
-            drivers: admin
-              ? await rows(
-                  "select id,name,email from users where company=$1 and role='driver'",
-                  c,
-                )
-              : [],
-            parcels: await rows(
-              "select id,ref,customer,phone,city,address,external_id,amount,status,lat,lng,note,driver,created,paid,reason from parcels where company=$1 " +
-                (admin ? "" : "and driver=$2") +
-                " order by created desc",
-              ...[c, ...(admin ? [] : [u.id])],
-            ),
-          });
-        check(post && u.active);
+        check(
+          post &&
+            (u.active ||
+              (!admin &&
+                action === "status" &&
+                ["delivered", "failed"].includes(b.status))),
+        );
         if (route === "drivers" && admin)
           return send(await account(b, "driver", c));
         check(route === "parcels", 404);
@@ -256,7 +283,7 @@ async function start() {
           );
         if (admin && action === "assign")
           updated = await one(
-            "update parcels set driver=$3,status='assigned' where id=$1 and company=$2 and status in ('ready','assigned','failed') and exists(select 1 from users where id=$3 and company=$2 and role='driver') returning id",
+            "update parcels set driver=$3,status='assigned',stop_no=null,reason=null where id=$1 and company=$2 and status in ('ready','assigned','failed') and exists(select 1 from users where id=$3 and company=$2 and role='driver' and available) returning id",
             key,
             c,
             z.uuid().parse(b.driver),

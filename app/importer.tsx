@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FileSpreadsheet, Download, KeyRound } from "lucide-react";
 import Papa from "papaparse";
-import { api } from "./api";
+import { api, isDemo } from "./api";
 type Result = { error?: string; link?: string; ref?: string; valid?: boolean };
 const aliases: Record<string, string[]> = {
   customer: [
@@ -368,7 +368,8 @@ export default function Importer({
         <pre dir="ltr">
           {"POST " +
             location.origin +
-            "/api/v1/parcels/import\nAuthorization: Bearer <KEY>\nContent-Type: application/json\n\n" +
+            (isDemo() ? "/sandbox" : "/api") +
+            "/v1/parcels/import\nAuthorization: Bearer <KEY>\nContent-Type: application/json\n\n" +
             JSON.stringify(
               {
                 orders: [

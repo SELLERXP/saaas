@@ -33,7 +33,7 @@ const { chromium } = require("playwright");
       password: "password-test",
     });
     await p.waitForURL("**/dashboard");
-    await p.locator(".tabs button").last().click();
+    await p.locator(".heading button").last().click();
     await fill({
       customer: "Client",
       city: "Alger",
@@ -47,12 +47,14 @@ const { chromium } = require("playwright");
     await p.locator("form button").last().click();
     await p.getByText("Position enregistrée").waitFor();
     await p.goto(base + "/dashboard");
-    await p.locator(".tabs button").nth(2).click();
+    await p.locator("[data-nav='2']").click();
     const driver = {
       email: "d" + Date.now() + "@example.com",
       password: "password-test",
     };
     await fill({ ...driver, name: "Livreur" });
+    await p.getByText(driver.email).waitFor();
+    await p.locator("[data-nav='0']").click();
     await p.locator(".shipment select").selectOption({ label: "Livreur" });
     await p.getByText("Attribué", { exact: true }).last().waitFor();
     await p.locator("header button").last().click();
@@ -60,6 +62,7 @@ const { chromium } = require("playwright");
     await p.goto(base + "/login");
     await p.waitForSelector("body[data-ready]");
     await fill(driver);
+    await p.locator("[data-nav='0']").click();
     await p.locator(".shipment button").first().click();
     p.on("dialog", (d) => d.accept());
     await p.locator(".shipment button").filter({ hasText: "Livré" }).click();
