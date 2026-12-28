@@ -1,0 +1,302 @@
+require("reflect-metadata");
+const { NestFactory } = require("@nestjs/core"),
+  { Module } = require("@nestjs/common");
+const {
+    randomUUID: id,
+    randomBytes,
+    createHash,
+    scrypt,
+    timingSafeEqual,
+  } = require("node:crypto"),
+  { z } = require("zod");
+const hash = (x) => createHash("sha256").update(x).digest("hex"),
+  token = () => randomBytes(32).toString("hex");
+const derive = (p, s) => require("node:util").promisify(scrypt)(p, s, 64);
+const str = z.string().trim().min(1).max(120),
+  email = z.string().trim().email().max(180).toLowerCase();
+const credentials = z.object({ email, password: z.string().min(10).max(128) });
+function check(ok, status = 403) {
+  if (!ok) throw Object.assign(Error(), { status });
+}
+async function start() {
+  const db = process.env.DATABASE_URL
+    ? new (require("pg").Pool)({ connectionString: process.env.DATABASE_URL })
+    : new (require("@electric-sql/pglite").PGlite)(
+        process.env.DATA_DIR || ".local-db",
+      );
+  await db.query("select 1");
+  for (const sql of require("fs")
+    .readFileSync(__dirname + "/schema.sql", "utf8")
+    .split(";"))
+    if (sql.trim()) await db.query(sql);
+  const rows = async (sql, ...params) => (await db.query(sql, params)).rows;
+  const one = async (...a) => (await rows(...a))[0];
+  async function account(data, role, company) {
+    const { email, password } = credentials.parse(data),
+      salt = token();
+    return one(
+      "insert into users values($1,$2,$3,$4,$5,$6) returning id",
+      id(),
+      company,
+      email,
+      str.parse(data.name),
+      role,
+      salt + ":" + (await derive(password, salt)).toString("hex"),
+    );
+  }
+  if (
+    process.env.OWNER_PASSWORD &&
+    !(await one("select id from users where role='owner'"))
+  )
+    await account(
+      {
+        name: "Wassal",
+        email: process.env.OWNER_EMAIL,
+        password: process.env.OWNER_PASSWORD,
+      },
+      "owner",
+      null,
+    );
+  class Api {}
+  Module({})(Api);
+  const app = await NestFactory.create(Api, { logger: false });
+  const express = require("express");
+  app.use(
+    "/api/v1",
+    require("express-rate-limit").rateLimit({ windowMs: 60000, limit: 600 }),
+    express.json({ limit: "32kb" }),
+    async (req, res) => {
+      res.set("Cache-Control", "no-store");
+      const b = req.body || {},
+        send = (x) => res.json(x || { ok: true }),
+        path = req.path.split("/"),
+        [, route, key, action] = path,
+        post = req.method === "POST";
+      try {
+        check(post || req.method === "GET", 405);
+        if (post && req.headers.origin)
+          check(
+            new URL(req.headers.origin).host ===
+              (req.headers["x-forwarded-host"] || req.headers.host),
+          );
+        if (post) check(req.is("application/json"), 415);
+        if (post && route === "demo") {
+          await rows(
+            "insert into leads(name,email) values($1,$2)",
+            str.parse(b.name),
+            email.parse(b.email),
+          );
+          return send();
+        }
+        if (post && route === "register") {
+          const c = id();
+          credentials.parse(b);
+          await rows(
+            "insert into companies(id,name) values($1,$2)",
+            c,
+            str.parse(b.name),
+          );
+          try {
+            await account(b, "admin", c);
+          } catch (e) {
+            await rows("delete from companies where id=$1", c);
+            throw e;
+          }
+        }
+        if (post && ["register", "login"].includes(route)) {
+          const auth = credentials.parse(b),
+            user = await one("select * from users where email=$1", auth.email);
+          const [salt, digest] = user?.password.split(":") || [
+            token(),
+            "00".repeat(64),
+          ];
+          check(
+            timingSafeEqual(
+              await derive(auth.password, salt),
+              Buffer.from(digest, "hex"),
+            ) && user,
+            401,
+          );
+          const s = token();
+          await rows(
+            "insert into sessions values($1,$2,now()+interval '12 hours')",
+            hash(s),
+            user.id,
+          );
+          res.cookie("wdz", s, {
+            httpOnly: true,
+            sameSite: "lax",
+            secure: process.env.SECURE_COOKIE === "true",
+            path: "/",
+            maxAge: 43200000,
+          });
+          return send({ role: user.role });
+        }
+        if (route === "location" && key) {
+          const where =
+            "token=$1 and expires>now() and status='waiting' and company in (select id from companies where active)";
+          if (!post) {
+            const info = await one(
+              "select ref,city,(select name from companies where id=company) as name from parcels where " +
+                where,
+              hash(key),
+            );
+            check(info, 410);
+            return send(info);
+          }
+          const p = z
+            .object({
+              lat: z.number().min(18).max(38),
+              lng: z.number().min(-9).max(12),
+              accuracy: z.number().nonnegative().optional(),
+              note: z.string().max(500).default(""),
+              consent: z.literal(true),
+            })
+            .parse(b);
+          const result = await one(
+            "update parcels set lat=$2,lng=$3,accuracy=$4,note=$5,consent=now(),token=null,status='ready' where " +
+              where +
+              " returning id",
+            hash(key),
+            p.lat,
+            p.lng,
+            p.accuracy ?? null,
+            p.note,
+          );
+          check(result, 410);
+          return send();
+        }
+        const sh = hash(
+          req.headers.cookie?.match(/(?:^|; )wdz=([^;]+)/)?.[1] || "",
+        );
+        const u = await one(
+          "select u.id,u.name,u.role,u.company,c.name as brand,c.active from users u join sessions s on s.uid=u.id left join companies c on c.id=u.company where s.hash=$1 and s.expires>now()",
+          sh,
+        );
+        check(u, 401);
+        if (route === "logout" && post) {
+          await rows("delete from sessions where hash=$1", sh);
+          res.clearCookie("wdz");
+          return send();
+        }
+        if (u.role === "owner") {
+          if (route === "companies" && post) {
+            await rows(
+              "update companies set active=$2,cap=$3 where id=$1",
+              z.uuid().parse(key),
+              z.boolean().parse(b.active),
+              z.number().int().positive().max(100000).parse(b.cap),
+            );
+            return send();
+          }
+          return send({
+            u,
+            companies: await rows(
+              "select c.*,(select count(*) from parcels where company=c.id) as total from companies c",
+            ),
+            leads: await rows("select * from leads order by created desc"),
+          });
+        }
+        const c = u.company,
+          admin = u.role === "admin";
+        if (route === "dashboard" && !post)
+          return send({
+            u,
+            drivers: admin
+              ? await rows(
+                  "select id,name,email from users where company=$1 and role='driver'",
+                  c,
+                )
+              : [],
+            parcels: await rows(
+              "select id,ref,customer,phone,city,amount,status,lat,lng,note,driver,created,paid,reason from parcels where company=$1 " +
+                (admin ? "" : "and driver=$2") +
+                " order by created desc",
+              ...[c, ...(admin ? [] : [u.id])],
+            ),
+          });
+        check(post && u.active);
+        if (route === "drivers" && admin)
+          return send(await account(b, "driver", c));
+        check(route === "parcels", 404);
+        const t = token(),
+          link = "/location/" + t;
+        if (!key && admin) {
+          const p = z
+            .object({
+              customer: str,
+              phone: z.string().regex(/^(0|\+213)[567]\d{8}$/),
+              city: str,
+              amount: z.coerce.number().int().min(0).max(10000000),
+            })
+            .parse(b);
+          const result = await one(
+            "insert into parcels(id,company,ref,customer,phone,city,amount,token,expires) select $1,$2,$3,$4,$5,$6,$7,$8,now()+interval '48 hours' where (select count(*) from parcels where company=$2 and created>=date_trunc('month',now()))<(select cap from companies where id=$2) returning id,ref",
+            id(),
+            c,
+            "DZ-" + token().slice(0, 8).toUpperCase(),
+            p.customer,
+            p.phone,
+            p.city,
+            p.amount,
+            hash(t),
+          );
+          check(result, 409);
+          return send({ ...result, link });
+        }
+        z.uuid().parse(key);
+        let updated;
+        if (admin && action === "location-request")
+          updated = await one(
+            "update parcels set token=$3,expires=now()+interval '48 hours' where id=$1 and company=$2 and status='waiting' returning id",
+            key,
+            c,
+            hash(t),
+          );
+        if (admin && action === "assign")
+          updated = await one(
+            "update parcels set driver=$3,status='assigned' where id=$1 and company=$2 and status in ('ready','assigned','failed') and exists(select 1 from users where id=$3 and company=$2 and role='driver') returning id",
+            key,
+            c,
+            z.uuid().parse(b.driver),
+          );
+        if (!admin && action === "status") {
+          const status = z
+            .enum(["transit", "delivered", "failed"])
+            .parse(b.status);
+          updated = await one(
+            "update parcels set status=$4,reason=$5,paid=$6 where id=$1 and company=$2 and driver=$3 and status=$7 returning id",
+            key,
+            c,
+            u.id,
+            status,
+            status === "failed" ? str.parse(b.reason) : null,
+            status === "delivered" && z.literal(true).parse(b.paid),
+            status === "transit" ? "assigned" : "transit",
+          );
+        }
+        check(updated, 409);
+        await rows(
+          "insert into events(company,actor,parcel,event) values($1,$2,$3,$4)",
+          c,
+          u.id,
+          key,
+          action === "status" ? b.status : action,
+        );
+        return send(action === "location-request" ? { link } : undefined);
+      } catch (e) {
+        const code =
+          e instanceof z.ZodError
+            ? 400
+            : e.code === "23505"
+              ? 409
+              : e.status || 500;
+        if (code === 500) console.error(e.message);
+        res.status(code).json({ error: code });
+      }
+    },
+  );
+  await app.listen(Number(process.env.API_PORT || 4100), "127.0.0.1");
+  console.log("API ready");
+}
+start();

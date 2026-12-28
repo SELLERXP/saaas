@@ -1,0 +1,53 @@
+const { chromium } = require("playwright");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: ["--no-sandbox"],
+  });
+  try {
+    const p = await browser.newPage({ viewport: { width: 1360, height: 930 } });
+    p.setDefaultTimeout(60000);
+    p.on("pageerror", (e) => console.log(e.message));
+    p.on("response", (r) => {
+      if (r.url().includes("/api/"))
+        console.log(r.status(), r.url().split("/").slice(3, 6).join("/"));
+    });
+    const base = process.env.BASE_URL || "http://127.0.0.1:3000";
+    await p.goto(base);
+    await p.waitForSelector("body[data-ready]");
+    await p.screenshot({ path: "/tmp/web.png" });
+    await p.setViewportSize({ width: 390, height: 890 });
+    await p.locator("header select").selectOption("1");
+    await p.waitForSelector("html[dir=rtl]");
+    await p.screenshot({ path: "/tmp/ar.png" });
+    await p.locator("header select").selectOption("0");
+    await p.goto(base + "/register");
+    await p.waitForSelector("body[data-ready]");
+    async function fill(obj) {
+      for (const k in obj) await p.fill("[name=" + k + "]", obj[k]);
+      await p.locator("form button").last().click();
+    }
+    await fill({
+      name: "Test Alger",
+      email: Date.now() + "@example.com",
+      password: "password-test",
+    });
+    await p.waitForURL("**/dashboard");
+    await p.locator(".tabs button").last().click();
+    await fill({
+      customer: "Client",
+      city: "Alger",
+      phone: "0555555555",
+      amount: "400",
+    });
+    const link = await p.locator("[readonly]").inputValue();
+    await p.goto(link);
+    await p.locator(".leaflet-container").click();
+    await p.check("[type=checkbox]");
+    await p.locator("form button").last().click();
+    await p.getByText("Position enregistrée").waitFor();
+    console.log("verified");
+  } finally {
+    await browser.close();
+  }
+})();

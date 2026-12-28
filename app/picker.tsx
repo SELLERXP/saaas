@@ -1,0 +1,190 @@
+import { useState, useEffect, useRef } from "react";
+import type { Map as GeoMap } from "leaflet";
+import { LocateFixed, CheckCircle } from "lucide-react";
+import { api } from "./api";
+type Point = { lat: number; lng: number; accuracy?: number; ref?: string };
+export default function Picker({
+  token,
+  points,
+  t,
+}: {
+  token?: string;
+  points?: Point[];
+  t: (a: string, b: string, c: string) => string;
+}) {
+  const el = useRef<HTMLDivElement>(null),
+    map = useRef<GeoMap | null>(null);
+  const [pin, P] = useState<Point>(),
+    [info, I] = useState<{ name: string; city: string; ref: string }>(),
+    [err, E] = useState(""),
+    [done, D] = useState(false);
+  useEffect(() => {
+    if (token)
+      api("location/" + token)
+        .then(I)
+        .catch(() => E("link"));
+  }, [token]);
+  const key = JSON.stringify(points);
+  useEffect(() => {
+    let closed = false;
+    import("leaflet").then((L) => {
+      if (closed || !el.current) return;
+      const m = (map.current = L.map(el.current).setView([36.75, 3.06], 10));
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution:
+          '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>',
+        referrerPolicy: "origin",
+      }).addTo(m);
+      const icon = L.divIcon({ className: "dot", iconSize: [22, 22] });
+      if (points) {
+        for (const p of points)
+          L.marker(p, { icon })
+            .addTo(m)
+            .bindTooltip(p.ref || "");
+        if (points.length)
+          m.fitBounds(
+            points.map((p) => [p.lat, p.lng]),
+            { maxZoom: 15, padding: [30, 30] },
+          );
+      } else m.on("click", (e) => P({ lat: e.latlng.lat, lng: e.latlng.lng }));
+    });
+    return () => {
+      closed = true;
+      map.current?.remove();
+      map.current = null;
+    };
+  }, [key, done, !!info]);
+  useEffect(() => {
+    let clear = () => {};
+    if (pin)
+      import("leaflet").then((L) => {
+        if (!map.current) return;
+        const marker = L.marker(pin, {
+          draggable: true,
+          icon: L.divIcon({ className: "dot", iconSize: [24, 24] }),
+        }).addTo(map.current);
+        marker.on("dragend", () => {
+          const { lat, lng } = marker.getLatLng();
+          P({ lat, lng });
+        });
+        clear = () => marker.remove();
+      });
+    return () => clear();
+  }, [pin]);
+  function gps() {
+    E("");
+    if (!navigator.geolocation) return E("gps");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords: c }) => {
+        P({ lat: c.latitude, lng: c.longitude, accuracy: c.accuracy });
+        map.current?.setView([c.latitude, c.longitude], 17);
+      },
+      () => E("gps"),
+      { enableHighAccuracy: true, timeout: 12000 },
+    );
+  }
+  if (points) return <div className="geo" ref={el} />;
+  return (
+    <section className="panel narrow">
+      {done ? (
+        <>
+          <CheckCircle />
+          <h2>
+            {t(
+              "Position enregistrée",
+              "تم تأكيد العنوان",
+              "Location confirmed",
+            )}
+          </h2>
+        </>
+      ) : err === "link" ? (
+        t(
+          "Lien indisponible ou expiré",
+          "الرابط غير متاح أو منتهي",
+          "Unavailable or expired link",
+        )
+      ) : !info ? (
+        "…"
+      ) : (
+        <form
+          method="post"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              await api("location/" + token, {
+                ...pin,
+                consent: true,
+                note: new FormData(e.currentTarget).get("note"),
+              });
+              D(true);
+            } catch {
+              E("save");
+            }
+          }}
+        >
+          <b>
+            {info.name} · {info.ref}
+          </b>
+          <h2>{info.city}</h2>
+          <button type="button" onClick={gps}>
+            <LocateFixed />
+            {t(
+              "Utiliser ma position actuelle",
+              "تحديد موقعي الحالي",
+              "Use my current location",
+            )}
+          </button>
+          {err && (
+            <b>
+              {err === "gps"
+                ? t("GPS indisponible", "الموقع غير متاح", "GPS unavailable")
+                : t(
+                    "Vérifiez le point en Algérie et le lien",
+                    "تحقق من النقطة والرابط",
+                    "Check Algerian location and link",
+                  )}
+            </b>
+          )}
+          {t(
+            "Touchez la carte pour placer ou déplacer le point.",
+            "اضغط على الخريطة لتحديد أو تعديل الموقع.",
+            "Tap the map to set or move the pin.",
+          )}
+          <div ref={el} className="geo" />
+          {pin && (
+            <small dir="ltr">
+              {pin.lat.toFixed(5)}, {pin.lng.toFixed(5)}{" "}
+              {pin.accuracy && " ± " + Math.round(pin.accuracy) + " m"}
+            </small>
+          )}
+          <textarea
+            name="note"
+            maxLength={500}
+            placeholder={t(
+              "Bâtiment, étage, repère…",
+              "المبنى، الطابق، معلم قريب…",
+              "Building, floor, landmark…",
+            )}
+          />
+          <label>
+            <input type="checkbox" required />{" "}
+            {t(
+              "Je partage cette adresse avec le transporteur et mon livreur pour ce colis.",
+              "أوافق على مشاركة العنوان مع الشركة والسائق لتوصيل هذا الطرد.",
+              "Share this address with the carrier and driver for this delivery.",
+            )}
+          </label>
+          <button disabled={!pin}>
+            {t(
+              "Confirmer mon adresse de livraison",
+              "تأكيد وإرسال موقع التسليم",
+              "Confirm delivery address",
+            )}
+          </button>
+        </form>
+      )}
+      <p>Powered by WASSAL DZ</p>
+    </section>
+  );
+}
