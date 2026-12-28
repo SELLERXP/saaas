@@ -1,0 +1,8 @@
+# Remaining work
+
+1. Before using personal data, harden session management and throttling, redact link tokens from access logs, add verified enrollment, recovery and MFA, retention and deletion, tenant row policies, full audit history, transactional quotas, idempotency, backups and a restore drill. Review local privacy obligations and customer consent.
+2. Move the middleware routes to typed Nest modules with migrations, PostgreSQL/PostGIS tests, indexes, queue workers, protected media and event streaming. Replace the development tile service with a contracted map provider. Add geocoding, location search, zones, spreadsheet import, route optimization and proof of delivery.
+3. Build and test Flutter on real Android devices. Add Riverpod, encrypted offline queue, conflict handling, push, route ordering, barcode scanner and accessibility/localization checks. Complete public site, analytics and operator settings.
+4. Add reconciliation, invoices, subscriptions, trials, protected exports and graceful expiry. Integrate authorized partner APIs, signed webhooks and messaging providers. Validate with staging secrets and provider test accounts.
+5. Stage advanced features behind tenant flags. Address intelligence, scheduling, tracking, loading, failure analysis, cost reporting, branch operations, workforce, satisfaction, white label, internal chat and AI assistance require separate acceptance tests.
+6. Validate deployment, observability, load, accessibility and disaster recovery before a pilot. Budget separately for database and compute, private storage, backup retention, tile and routing usage, messaging fees and monitoring. No paid service was provisioned.

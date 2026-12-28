@@ -1,8 +1,7 @@
 {
   "name": "wassal-dz",
   "version": "1.0.0",
-  "description": "for all gps",
-  "main": "index.js",
+  "description": "WASSAL DZ delivery operations pilot",
   "scripts": {
     "test": "node --test server/test.cjs",
     "dev": "node run.cjs dev",
@@ -15,7 +14,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/SELLERXP/saaas/issues"
@@ -49,5 +48,6 @@
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3"
-  }
+  },
+  "private": true
 }

@@ -1,0 +1,12 @@
+name: wassal_driver
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^9.2.4
+  url_launcher: ^6.3.1
+flutter:
+  uses-material-design: true

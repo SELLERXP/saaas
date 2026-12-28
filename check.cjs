@@ -46,6 +46,30 @@ const { chromium } = require("playwright");
     await p.check("[type=checkbox]");
     await p.locator("form button").last().click();
     await p.getByText("Position enregistrée").waitFor();
+    await p.goto(base + "/dashboard");
+    await p.locator(".tabs button").nth(2).click();
+    const driver = {
+      email: "d" + Date.now() + "@example.com",
+      password: "password-test",
+    };
+    await fill({ ...driver, name: "Livreur" });
+    await p.locator(".shipment select").selectOption({ label: "Livreur" });
+    await p.getByText("Attribué", { exact: true }).last().waitFor();
+    await p.locator("header button").last().click();
+    await p.waitForURL(base + "/");
+    await p.goto(base + "/login");
+    await p.waitForSelector("body[data-ready]");
+    await fill(driver);
+    await p.locator(".shipment button").first().click();
+    p.on("dialog", (d) => d.accept());
+    await p.locator(".shipment button").filter({ hasText: "Livré" }).click();
+    await p
+      .locator(".shipment b")
+      .getByText("Livré")
+      .or(p.locator(".shipment b").filter({ hasText: "Livré" }))
+      .first()
+      .waitFor();
+    await p.screenshot({ path: "/tmp/driver.png" });
     console.log("verified");
   } finally {
     await browser.close();
