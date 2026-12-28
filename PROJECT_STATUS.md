@@ -5,11 +5,11 @@
 | Tenant accounts, driver membership, sessions | Tested locally | API tests cover cross-company isolation and subscription suspension |
 | Public website | In progress | French, Arabic RTL and English controls, dark mode, illustrative tour, demo form. Full pricing, integrations and legal pages pending |
 | Owner console | In progress | Leads, monthly quota, suspension. Invoices, billing and grace period pending |
-| Company workflow | Tested locally | Browser registration, driver creation, parcel, assignment, filters and eight-second refresh. CSV imports and zone polygons pending |
-| Recipient | Tested locally | Manual pin and consent, hashed one-use 48-hour token. Device GPS, geocoder and media uploads pending validation or implementation |
+| Company workflow | Tested locally | Browser registration, driver creation, parcel, assignment, filters and eight-second refresh. Excel and CSV preview, mapping and import tested. Zone polygons pending |
+| Recipient | Tested locally | Manual pin and consent, hashed one-use 48-hour token. Photon address search added. Device GPS and media uploads pending |
 | Driver web | Tested locally | Login, start, delivery and COD. Failed delivery branch implemented. No proof photos |
 | Flutter | In progress | Dart source formatted. Native packaging, runtime tests, offline sync, push and Arabic UI pending |
-| API | In progress | Nest middleware, PostgreSQL-compatible schema, PGlite tested. Partner keys, webhooks, SSE and OpenAPI pending |
+| API | In progress | Nest middleware, PostgreSQL-compatible schema, PGlite tested. Scoped import keys tested. Webhooks, SSE and OpenAPI pending |
 | COD | In progress | Driver collection confirmation. Settlement and reconciliation planned |
 | Notifications | Planned | Manual WhatsApp share only. Automated SMS, WhatsApp and Firebase require implementation and provider credentials |
 | Advanced modules | Planned | See ROADMAP.md and sections 26–46 of PROPMT.txt |

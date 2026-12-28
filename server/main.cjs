@@ -57,6 +57,7 @@ async function start() {
       "owner",
       null,
     );
+  const importOrders = require("./import.cjs")({ db, id, token, hash, check });
   class Api {}
   Module({})(Api);
   const app = await NestFactory.create(Api, { logger: false });
@@ -64,7 +65,7 @@ async function start() {
   app.use(
     "/api/v1",
     require("express-rate-limit").rateLimit({ windowMs: 60000, limit: 600 }),
-    express.json({ limit: "32kb" }),
+    express.json({ limit: "2mb" }),
     async (req, res) => {
       res.set("Cache-Control", "no-store");
       const b = req.body || {},
@@ -80,6 +81,18 @@ async function start() {
               (req.headers["x-forwarded-host"] || req.headers.host),
           );
         if (post) check(req.is("application/json"), 415);
+        if (req.headers.authorization) {
+          check(post && req.path === "/parcels/import");
+          const digest = hash(
+            req.headers.authorization.replace(/^Bearer /, ""),
+          );
+          const company = await one(
+            "select id from companies where import_key=$1 and active",
+            digest,
+          );
+          check(company, 401);
+          return send(await importOrders(company.id, b, false, digest));
+        }
         if (post && route === "demo") {
           await rows(
             "insert into leads(name,email) values($1,$2)",
@@ -137,7 +150,7 @@ async function start() {
             "token=$1 and expires>now() and status='waiting' and company in (select id from companies where active)";
           if (!post) {
             const info = await one(
-              "select ref,city,(select name from companies where id=company) as name from parcels where " +
+              "select ref,city,address,(select name from companies where id=company) as name from parcels where " +
                 where,
               hash(key),
             );
@@ -209,7 +222,7 @@ async function start() {
                 )
               : [],
             parcels: await rows(
-              "select id,ref,customer,phone,city,amount,status,lat,lng,note,driver,created,paid,reason from parcels where company=$1 " +
+              "select id,ref,customer,phone,city,address,external_id,amount,status,lat,lng,note,driver,created,paid,reason from parcels where company=$1 " +
                 (admin ? "" : "and driver=$2") +
                 " order by created desc",
               ...[c, ...(admin ? [] : [u.id])],
@@ -221,28 +234,16 @@ async function start() {
         check(route === "parcels", 404);
         const t = token(),
           link = "/location/" + t;
-        if (!key && admin) {
-          const p = z
-            .object({
-              customer: str,
-              phone: z.string().regex(/^(0|\+213)[567]\d{8}$/),
-              city: str,
-              amount: z.coerce.number().int().min(0).max(10000000),
-            })
-            .parse(b);
-          const result = await one(
-            "insert into parcels(id,company,ref,customer,phone,city,amount,token,expires) select $1,$2,$3,$4,$5,$6,$7,$8,now()+interval '48 hours' where (select count(*) from parcels where company=$2 and created>=date_trunc('month',now()))<(select cap from companies where id=$2) returning id,ref",
-            id(),
+        if (admin && !key) return send(await importOrders(c, b, true));
+        if (admin && key === "import") return send(await importOrders(c, b));
+        if (admin && key === "key") {
+          const secret = b.revoke ? null : "wdz_" + token();
+          await rows(
+            "update companies set import_key=$2 where id=$1",
             c,
-            "DZ-" + token().slice(0, 8).toUpperCase(),
-            p.customer,
-            p.phone,
-            p.city,
-            p.amount,
-            hash(t),
+            secret ? hash(secret) : null,
           );
-          check(result, 409);
-          return send({ ...result, link });
+          return send({ secret });
         }
         z.uuid().parse(key);
         let updated;

@@ -5,3 +5,7 @@ create table if not exists parcels(id uuid primary key, company uuid not null re
 create index if not exists by_company on parcels(company,created desc);
 create table if not exists events(id serial primary key,company uuid,actor uuid,parcel uuid,event text,created timestamptz default now());
 create table if not exists leads(id serial primary key,name text,email text,created timestamptz default now());
+alter table companies add column if not exists import_key text unique;
+alter table parcels add column if not exists address text;
+alter table parcels add column if not exists external_id text;
+create unique index if not exists imported_order on parcels(company,external_id);

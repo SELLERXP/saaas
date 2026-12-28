@@ -1,3 +1,4 @@
+import SearchAddress from "./search";
 import { useState, useEffect, useRef } from "react";
 import type { Map as GeoMap } from "leaflet";
 import { LocateFixed, CheckCircle } from "lucide-react";
@@ -15,7 +16,12 @@ export default function Picker({
   const el = useRef<HTMLDivElement>(null),
     map = useRef<GeoMap | null>(null);
   const [pin, P] = useState<Point>(),
-    [info, I] = useState<{ name: string; city: string; ref: string }>(),
+    [info, I] = useState<{
+      name: string;
+      city: string;
+      ref: string;
+      address?: string;
+    }>(),
     [err, E] = useState(""),
     [done, D] = useState(false);
   useEffect(() => {
@@ -84,7 +90,38 @@ export default function Picker({
       { enableHighAccuracy: true, timeout: 12000 },
     );
   }
-  if (points) return <div className="geo" ref={el} />;
+  const search = (
+    <SearchAddress
+      initial={info ? [info.address, info.city].filter(Boolean).join(", ") : ""}
+      t={t}
+      select={async ({ lat, lng, label }) => {
+        const L = await import("leaflet");
+        if (!map.current) return;
+        map.current.setView([lat, lng], 16);
+        if (points) {
+          const text = document.createElement("span");
+          text.textContent = label;
+          L.popup().setLatLng([lat, lng]).setContent(text).openOn(map.current);
+        } else P({ lat, lng });
+      }}
+    />
+  );
+  if (points)
+    return (
+      <>
+        {search}
+        {!points.length && (
+          <p>
+            {t(
+              "Aucune position confirmée.",
+              "لا توجد مواقع مؤكدة بعد.",
+              "No confirmed locations yet.",
+            )}
+          </p>
+        )}
+        <div className="geo" ref={el} />
+      </>
+    );
   return (
     <section className="panel narrow">
       {done ? (
@@ -127,6 +164,7 @@ export default function Picker({
             {info.name} · {info.ref}
           </b>
           <h2>{info.city}</h2>
+          {search}
           <button type="button" onClick={gps}>
             <LocateFixed />
             {t(

@@ -493,3 +493,88 @@ button:disabled {
     align-items: start;
   }
 }
+.bulk {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bulk button {
+  justify-self: start;
+}
+.bulk strong {
+  color: #ce502a;
+}
+.bulk p {
+  font-size: 14px;
+  margin: 0;
+}
+.bulk summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+.upload {
+  padding: 22px;
+  border: 2px dashed var(--green);
+  border-radius: 14px;
+  background: var(--tint);
+}
+.mapping {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+}
+.mapping select {
+  display: block;
+  width: 100%;
+  background: var(--tint);
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 6px;
+}
+.scroll,
+.bulk pre {
+  overflow: auto;
+  max-height: 340px;
+}
+.bulk table {
+  width: 100%;
+  text-align: start;
+  border-collapse: collapse;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.bulk th,
+.bulk td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+.bulk th {
+  position: sticky;
+  top: 0;
+  background: var(--tint);
+}
+.bulk pre {
+  background: #0b1220;
+  color: #a7f3d0;
+  padding: 16px;
+  border-radius: 10px;
+}
+.addressSearch {
+  display: grid;
+  gap: 9px;
+  margin: 10px 0;
+}
+.addressSearch .row input:not([type="checkbox"]) {
+  flex: 1;
+  min-width: 120px;
+}
+.addressSearch button {
+  padding: 12px;
+}
+.addressSearch small {
+  color: var(--sub);
+  font-weight: 400;
+}

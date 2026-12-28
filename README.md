@@ -24,3 +24,21 @@ The API test runs against a disposable database on 4141. For the UI test, use a 
 The mobile browser supports the complete tested workflow. The Flutter source under driver/ needs Flutter stable and a configured Android toolchain. From driver/ run flutter create --platforms=android --project-name wassal_driver . in a working copy, preserving lib/main.dart and pubspec.yaml. Add android.permission.INTERNET to the main manifest, run flutter pub get and flutter analyze, then flutter run --dart-define=API_URL=https://YOUR_HOST with your HTTPS host and no trailing slash. Test on a device before distribution. No APK is included.
 
 See PROJECT_STATUS.md and ROADMAP.md before deploying. The landing page uses an illustrative route. Live pins use Leaflet and OpenStreetMap tiles, requiring network access. Browser GPS needs localhost or HTTPS. WhatsApp sharing opens the user's own composer.
+
+## رفع الطلبات من Excel أو CSV
+
+من حساب الشركة افتح «استيراد Excel / API». نزّل نموذج CSV أو اختر ملفك الخاص. السطر الأول للعناوين. تُقرأ الورقة الأولى من XLSX أو CSV بترميز UTF-8. الحد 500 طرد و2 ميغابايت. اربط أعمدة الاسم والهاتف والبلدية والمبلغ بالدينار الصحيح (اكتب 0 عند عدم التحصيل). العنوان ورقم الطلب الخارجي اختياريان. استعمل رقماً فريداً محفوظاً كنص لكل طلب، خصوصاً عند تكرار بيانات العميل. بدون رقم، تتعامل المنصة مع السطور المتطابقة بعد التنظيف كطلب واحد.
+
+اضغط «معاينة والتحقق» ثم «استيراد السطور الصالحة». السطور الخاطئة والمكررة والمتجاوزة للحصة لا تُضاف. حمّل ملف الروابط فوراً قبل تبديل التبويب. الروابط خاصة وتستعمل مرة واحدة خلال 48 ساعة. أعد إصدار الرابط من بطاقة الطرد عند الحاجة. لا ترسل روابط localhost للزبائن، فهي تعمل على الجهاز المحلي فقط. استعمل رابط HTTPS منشوراً للتشغيل الخارجي.
+
+البحث يرسل نص العنوان عند الضغط على بحث لخدمة Photon العامة. راجع التغطية والخصوصية قبل استعمال عناوين حقيقية. لا توجد معالجة جغرافية جماعية عبر هذه الخدمة. اختر اقتراحاً في صفحة المستلم، عدّل النقطة ثم وافق على الإرسال. تعرض خريطة الشركة النقاط المؤكدة فقط.
+
+## Server-to-server import
+
+Create a company key under Import Excel / API. Keep the one-time secret on the sending server. Rotation or revocation invalidates the old key. Send HTTPS POST /api/v1/parcels/import with Authorization: Bearer YOUR_KEY and Content-Type: application/json. Example body for a dry run
+
+```json
+{"preview":true,"orders":[{"externalId":"ORD-123","customer":"Test","phone":"0555555555","city":"Oran","address":"Centre","amount":1500}]}
+```
+
+Set preview to false to create. Each API order requires a stable externalId unique per company. Replays skip existing IDs, including changed payloads. Read results by zero-based index even on HTTP 200. Errors contain invalid field names, duplicate or quota. Successful rows return id, ref and a private link path. Prefix it with the public HTTPS origin. Delivery of links by SMS or WhatsApp requires a separate sender. A local installation needs a reachable endpoint before an outside system can call it.

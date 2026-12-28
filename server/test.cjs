@@ -23,7 +23,12 @@ test("recipient consent, isolation, dispatch and COD", async (t) => {
   });
   async function call(cookie, path, data, status = 200) {
     const r = await fetch("http://127.0.0.1:4141/api/v1/" + path, {
-      headers: { cookie, "content-type": "application/json" },
+      headers: {
+        ...(cookie.startsWith("wdz_")
+          ? { authorization: "Bearer " + cookie }
+          : { cookie }),
+        "content-type": "application/json",
+      },
       method: data ? "POST" : "GET",
       body: JSON.stringify(data),
     });
@@ -40,6 +45,31 @@ test("recipient consent, isolation, dispatch and COD", async (t) => {
     b = (await call("", "register", auth("beta"))).cookie;
   const d = await call(a, "drivers", auth("driver")),
     other = await call(b, "drivers", auth("other"));
+  const item = {
+    customer: "Z",
+    city: "Oran",
+    phone: 555555555,
+    address: "Rue 1",
+    amount: "2300",
+    externalId: "A001",
+  };
+  const batch = { orders: [item, item, { ...item, phone: "abc" }] };
+  const imp = "parcels/import";
+  const preview = await call(a, imp, { ...batch, preview: true });
+  assert.equal(preview.created, 0);
+  assert.equal(preview.results[1].error, "duplicate");
+  assert.equal(preview.results[2].error, "phone");
+  const { secret } = await call(a, "parcels/key", {});
+  await call(secret, "dashboard", undefined, 403);
+  const imported = await call(secret, imp, batch);
+  assert.equal(imported.created, 1);
+  assert.equal(
+    (await call("", imported.results[0].link.slice(1))).address,
+    "Rue 1",
+  );
+  assert.equal((await call(a, imp, batch)).created, 0);
+  await call(a, "parcels/key", { revoke: true });
+  await call(secret, imp, batch, 401);
   const p = await call(a, "parcels", {
     customer: "Client",
     city: "Alger",

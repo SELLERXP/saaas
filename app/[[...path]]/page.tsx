@@ -1,4 +1,5 @@
 "use client";
+import Importer from "../importer";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import {
@@ -35,6 +36,8 @@ type Parcel = {
   ref: string;
   customer: string;
   city: string;
+  address?: string;
+  external_id?: string;
   phone: string;
   lat: number;
   lng: number;
@@ -219,12 +222,13 @@ export default function Page() {
       t("Colis", "الطرود", "Parcels"),
       t("Carte", "الخريطة", "Map"),
       t("Livreurs", "السائقون", "Drivers"),
+      t("Import Excel / API", "استيراد Excel / API", "Excel / API"),
       t("Nouveau colis", "طرد جديد", "New parcel"),
     ];
   const visible = parcels.filter(
     (p) =>
       (!filter || p.status === filter) &&
-      [p.customer, p.ref, p.city, p.phone]
+      [p.customer, p.ref, p.city, p.address, p.external_id, p.phone]
         .join(" ")
         .toLowerCase()
         .includes(query.toLowerCase()),
@@ -555,7 +559,7 @@ export default function Page() {
                 ))}
               </div>
               <div className="row tabs">
-                {tabs.slice(0, admin ? 4 : 2).map((v, i) => (
+                {tabs.slice(0, admin ? 5 : 2).map((v, i) => (
                   <button
                     key={v}
                     className={tab === i ? "" : "light"}
@@ -564,7 +568,7 @@ export default function Page() {
                       E("");
                     }}
                   >
-                    {i === 3 && <Plus />}
+                    {i === 4 && <Plus />}
                     {v}
                   </button>
                 ))}
@@ -610,6 +614,8 @@ export default function Page() {
                 </section>
               )}
               {tab === 3 ? (
+                <Importer refresh={refresh} t={t} />
+              ) : tab === 4 ? (
                 <form
                   method="post"
                   className="panel"
@@ -618,9 +624,14 @@ export default function Page() {
                   {field("customer", t("Destinataire", "المستلم", "Recipient"))}
                   {field("phone", t("Téléphone", "الهاتف", "Phone"), "tel")}
                   {field("city", t("Commune", "البلدية", "Town"))}
+                  <input
+                    name="address"
+                    placeholder={t("Adresse", "العنوان", "Address")}
+                    maxLength={300}
+                  />
                   {field("amount", "COD · DZD", "number")}
                   <button disabled={busy}>
-                    {tabs[3]}
+                    {tabs[4]}
                     <Plus />
                   </button>
                 </form>
@@ -670,10 +681,16 @@ export default function Page() {
                     visible.map((p) => (
                       <section className="panel shipment" key={p.id}>
                         <div>
-                          <small>{p.ref}</small>
+                          <small>
+                            {p.ref}{" "}
+                            {p.external_id?.startsWith("auto:")
+                              ? ""
+                              : p.external_id}
+                          </small>
                           <h3>
                             {p.customer} · {p.city}
                           </h3>
+                          <div>{p.address}</div>
                           {p.note} {p.reason}
                           <div className="row">
                             <a href={"tel:" + p.phone}>{p.phone}</a> ·{" "}
