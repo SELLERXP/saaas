@@ -27,7 +27,13 @@ async function target() {
       password,
       database: "postgres",
       port: 5432,
-      ssl: { rejectUnauthorized: true },
+      ssl: {
+        rejectUnauthorized: true,
+        ca: require("node:fs").readFileSync(
+          __dirname + "/supabase-ca.crt",
+          "utf8",
+        ),
+      },
       max: 4,
       connectionTimeoutMillis: 7000,
       onConnect: async (c) => {
