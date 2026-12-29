@@ -18,7 +18,12 @@ if [ -n "${ECJ:-}" ]; then
 else
  javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" -d "$out/classes" src/Main.java "$out/Endpoint.java"
 fi
-"$tools/aapt" package -f -M AndroidManifest.xml -S res -I "$platform" -F "$out/driver.apk"
+manifest=AndroidManifest.xml
+if [[ -n "$origin" ]]; then
+  manifest="$out/AndroidManifest.xml"
+  sed -e 's/package="dz.wassal.courier"/package="dz.wassal.courier.live"/' -e 's/label="Wassal Driver"/label="Wassal Driver DZ"/' -e '/android.intent.action.VIEW/d' AndroidManifest.xml > "$manifest"
+fi
+"$tools/aapt" package -f -M "$manifest" -S res -I "$platform" -F "$out/driver.apk"
 "$tools/d8" --min-api 26 --lib "$platform" --output "$out/dex" "$out"/classes/dz/wassal/courier/*.class
 (cd "$out/dex" && zip -q "$out/driver.apk" classes.dex)
 "$tools/zipalign" -f 4 "$out/driver.apk" "$out/aligned.apk"

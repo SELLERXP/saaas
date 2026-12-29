@@ -1,4 +1,6 @@
 # WASSAL DZ
+[Wassal Driver DZ 0.4.0 · حساب سائق على wassal-dz.onrender.com](https://raw.githubusercontent.com/SELLERXP/saaas/wassal-core/releases/Wassal-Driver-DZ.apk)
+
 [نشر نسخة تجريبية على Render](https://render.com/deploy?repo=https://github.com/SELLERXP/saaas/tree/wassal-core) · قاعدة البيانات المجانية تنتهي بعد 30 يوماً. استعمل بيانات وهمية فقط.
 
 

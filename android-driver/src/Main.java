@@ -107,7 +107,7 @@ public class Main extends Activity implements LocationListener {
         EditText email=input(card,"Email",InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         EditText pass=input(card,lang("كلمة المرور","Mot de passe"),InputType.TYPE_TEXT_VARIATION_PASSWORD);
         button(card,lang("دخول","Connexion"),true,()->{
-            session="";origin=value;demo=false;
+            session="";origin=value;demo=false;toast(lang("جاري الاتصال، قد يستغرق أول دخول دقيقة","Connexion en cours, le premier accès peut prendre une minute"));
             String user=email.getText().toString().trim(),pwd=pass.getText().toString();pass.setText("");
             task(()->{
                 JSONObject r=api("login",new JSONObject().put("email",user).put("password",pwd));
@@ -139,7 +139,7 @@ public class Main extends Activity implements LocationListener {
     private JSONObject api(String path,JSONObject body)throws Exception{
         HttpsURLConnection c=(HttpsURLConnection)new URL(origin+"/api/v1/"+path).openConnection();
         try{
-            c.setInstanceFollowRedirects(false);c.setConnectTimeout(10000);c.setReadTimeout(12000);
+            c.setInstanceFollowRedirects(false);c.setConnectTimeout(10000);c.setReadTimeout(path.equals("login")?90000:15000);
             if(!session.isEmpty())c.setRequestProperty("Cookie",session);
             if(body!=null){
                 c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");
