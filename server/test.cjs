@@ -38,6 +38,7 @@ test("recipient consent, isolation, dispatch and COD", async (t) => {
     assert.equal(r.status, status, path + JSON.stringify(body));
     return { ...body, cookie: r.headers.get("set-cookie")?.split(";")[0] };
   }
+  assert.equal((await call("", "health")).service, "wassal-dz");
   const auth = (name) => ({
     name,
     email: name + "@example.com",

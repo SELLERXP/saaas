@@ -5,10 +5,18 @@ tools=${BUILD_TOOLS:-${ANDROID_HOME:-}/build-tools/35.0.0}
 platform=${PLATFORM_JAR:-${ANDROID_HOME:-}/platforms/android-35/android.jar}
 out=$(mktemp -d)
 mkdir -p "$out/classes" "$out/dex"
+origin=${WASSAL_ORIGIN:-}
+if [[ -n "$origin" ]]; then
+  if [[ ! "$origin" =~ ^https://([a-z0-9][a-z0-9-]*\.)+[a-z]{2,63}$ || "$origin" == *.trycloudflare.com ]]; then
+    echo "Expected a permanent HTTPS origin without path" >&2
+    exit 1
+  fi
+fi
+printf 'package dz.wassal.courier; final class Endpoint { static final String URL = "%s"; }\n' "$origin" > "$out/Endpoint.java"
 if [ -n "${ECJ:-}" ]; then
- java -jar "$ECJ" -proc:none -encoding UTF-8 -1.8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" -d "$out/classes" src/Main.java
+ java -jar "$ECJ" -proc:none -encoding UTF-8 -1.8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" -d "$out/classes" src/Main.java "$out/Endpoint.java"
 else
- javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" -d "$out/classes" src/Main.java
+ javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" -d "$out/classes" src/Main.java "$out/Endpoint.java"
 fi
 "$tools/aapt" package -f -M AndroidManifest.xml -S res -I "$platform" -F "$out/driver.apk"
 "$tools/d8" --min-api 26 --lib "$platform" --output "$out/dex" "$out"/classes/dz/wassal/courier/*.class

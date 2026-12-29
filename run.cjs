@@ -1,4 +1,6 @@
 const { spawn } = require("node:child_process");
+if (process.env.RENDER_EXTERNAL_URL && !process.env.PUBLIC_ORIGIN)
+  process.env.PUBLIC_ORIGIN = process.env.RENDER_EXTERNAL_URL;
 const dev = process.argv[2] === "dev";
 const apiPort = Number(process.env.API_PORT || 4100);
 const children = [];

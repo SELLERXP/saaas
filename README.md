@@ -1,4 +1,6 @@
 # WASSAL DZ
+[نشر نسخة تجريبية على Render](https://render.com/deploy?repo=https://github.com/SELLERXP/saaas/tree/wassal-core) · قاعدة البيانات المجانية تنتهي بعد 30 يوماً. استعمل بيانات وهمية فقط.
+
 
 [تحميل تطبيق السائق التجريبي لأندرويد](https://raw.githubusercontent.com/SELLERXP/saaas/wassal-core/releases/Wassal-Driver.apk) · [إعداد الخادم والرسائل](DEPLOYMENT.md)
 

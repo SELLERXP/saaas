@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: wassal-dz
+    runtime: docker
+    repo: https://github.com/SELLERXP/saaas
+    branch: wassal-core
+    region: frankfurt
+    plan: free
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wassal-db
+          property: connectionString
+      - key: OWNER_EMAIL
+        sync: false
+      - key: OWNER_PASSWORD
+        sync: false
+      - key: AUTO_MESSAGES
+        value: "off"
+databases:
+  - name: wassal-db
+    region: frankfurt
+    plan: free
+    postgresMajorVersion: "17"
+    ipAllowList: []

@@ -19,6 +19,8 @@ function check(ok, status = 403) {
   if (!ok) throw Object.assign(Error(), { status });
 }
 async function start() {
+  if (process.env.RENDER === "true" && !process.env.DATABASE_URL)
+    throw Error("Render requires DATABASE_URL");
   const demo = process.env.WASSAL_DEMO === "isolated";
   if (
     demo &&
@@ -105,6 +107,17 @@ async function start() {
   Module({})(Api);
   const app = await NestFactory.create(Api, { logger: false });
   const express = require("express");
+  app.use("/api/v1/health", async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    if (req.method !== "GET" && req.method !== "HEAD")
+      return res.sendStatus(405);
+    try {
+      await db.query("select 1");
+      res.json({ service: "wassal-dz", ready: true });
+    } catch {
+      res.status(503).json({ ready: false });
+    }
+  });
   app.use(
     "/api/v1",
     require("express-rate-limit").rateLimit({ windowMs: 60000, limit: 600 }),

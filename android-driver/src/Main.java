@@ -73,6 +73,7 @@ public class Main extends Activity implements LocationListener {
         });
         root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(16),dp(18),dp(16),dp(16));
         scroll.addView(root);setContentView(scroll);
+        if(!Endpoint.URL.isEmpty()){origin=Endpoint.URL;login();return;}
         Uri link=getIntent().getData();
         if(link!=null && link.isHierarchical() && "wassaldz".equals(link.getScheme()) && "pair".equals(link.getHost())){
             String code=link.getQueryParameter("server");
@@ -90,7 +91,7 @@ public class Main extends Activity implements LocationListener {
         head();LinearLayout hero=block(root,navy,false);
         text(hero,lang("فضاء السائق","Espace livreur"),27,white);
         text(hero,lang("جولتك وطرودك والتحصيل في مكان واحد","Tournée, colis et encaissements"),15,0xffb5efd8);
-        button(hero,lang("جرّب بلا حساب","Essayer sans compte"),true,this::sample);
+        if(Endpoint.URL.isEmpty())button(hero,lang("جرّب بلا حساب","Essayer sans compte"),true,this::sample);
         LinearLayout card=block(root,white,false);
         text(card,lang("تسجيل الدخول","Connexion"),20,navy);
         SharedPreferences settings=getSharedPreferences("connection",MODE_PRIVATE);
@@ -101,7 +102,7 @@ public class Main extends Activity implements LocationListener {
             text(card,lang("ربط الهاتف بالحاسوب","Associer le téléphone"),18,green);
             text(card,lang("امسح رمز QR الظاهر على حاسوبك بكاميرا الهاتف ثم اضغط فتح تطبيق وصّال.","Scannez le QR de votre ordinateur avec l’appareil photo puis ouvrez Wassal."),16,navy);
         }else{
-        text(card,lang("تأكد أن اسم الخادم يطابق حاسوبك","Vérifiez le serveur sur votre ordinateur"),13,muted);
+        if(Endpoint.URL.isEmpty())text(card,lang("تأكد أن اسم الخادم يطابق حاسوبك","Vérifiez le serveur sur votre ordinateur"),13,muted);
         text(card,Uri.parse(value).getHost(),15,green).setTextDirection(View.TEXT_DIRECTION_LTR);
         EditText email=input(card,"Email",InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         EditText pass=input(card,lang("كلمة المرور","Mot de passe"),InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -119,7 +120,7 @@ public class Main extends Activity implements LocationListener {
                 return dashboard;
             });
         });
-        button(card,lang("فصل الحاسوب","Dissocier"),false,()->{
+        if(Endpoint.URL.isEmpty())button(card,lang("فصل الحاسوب","Dissocier"),false,()->{
             settings.edit().remove("server").apply();origin="";session="";login();
         });
         }
