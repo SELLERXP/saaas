@@ -72,7 +72,14 @@ public class Main extends Activity implements LocationListener {
             v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;
         });
         root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(16),dp(18),dp(16),dp(16));
-        scroll.addView(root);setContentView(scroll);login();
+        scroll.addView(root);setContentView(scroll);
+        Uri link=getIntent().getData();
+        if(link!=null && link.isHierarchical() && "wassaldz".equals(link.getScheme()) && "pair".equals(link.getHost())){
+            String code=link.getQueryParameter("server");
+            if(code!=null && code.matches("[a-z0-9-]{1,63}")) origin="https://"+code+".trycloudflare.com";
+            getIntent().setData(null);
+        }
+        if(origin.isEmpty() && !getSharedPreferences("connection",MODE_PRIVATE).contains("server"))sample();else login();
     }
     private void head(){
         root.removeAllViews();root.setLayoutDirection(rtl?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
@@ -86,28 +93,19 @@ public class Main extends Activity implements LocationListener {
         button(hero,lang("جرّب بلا حساب","Essayer sans compte"),true,this::sample);
         LinearLayout card=block(root,white,false);
         text(card,lang("تسجيل الدخول","Connexion"),20,navy);
-        text(card,lang("استعمل رابط HTTPS الموثوق من شركتك فقط","Utilisez uniquement le domaine HTTPS de votre société"),13,muted);
-        EditText host=input(card,"https://…",InputType.TYPE_TEXT_VARIATION_URI);
         SharedPreferences settings=getSharedPreferences("connection",MODE_PRIVATE);
         String saved=settings.getString("server","");
-        host.setTextDirection(View.TEXT_DIRECTION_LTR);
-        host.setText(saved);
-        if(!saved.isEmpty()){
-            host.setEnabled(false);
-            host.setTextColor(navy);
-            button(card,lang("تغيير الرابط المحفوظ","Modifier le serveur enregistré"),false,()->{
-                host.setEnabled(true);
-                host.requestFocus();
-                host.selectAll();
-            });
+        if(origin.isEmpty()) origin=saved;
+        final String value=origin;
+        if(value.isEmpty()){
+            text(card,lang("ربط الهاتف بالحاسوب","Associer le téléphone"),18,green);
+            text(card,lang("امسح رمز QR الظاهر على حاسوبك بكاميرا الهاتف ثم اضغط فتح تطبيق وصّال.","Scannez le QR de votre ordinateur avec l’appareil photo puis ouvrez Wassal."),16,navy);
         }else{
-            text(card,lang("نحفظ الرابط على هذا الهاتف بعد أول دخول ناجح.","Le serveur sera mémorisé après la première connexion réussie."),13,muted);
-        }
+        text(card,lang("تأكد أن اسم الخادم يطابق حاسوبك","Vérifiez le serveur sur votre ordinateur"),13,muted);
+        text(card,Uri.parse(value).getHost(),15,green).setTextDirection(View.TEXT_DIRECTION_LTR);
         EditText email=input(card,"Email",InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         EditText pass=input(card,lang("كلمة المرور","Mot de passe"),InputType.TYPE_TEXT_VARIATION_PASSWORD);
         button(card,lang("دخول","Connexion"),true,()->{
-            String value=host.getText().toString().trim().replaceAll("/+$","");
-            if(!value.matches("https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?")){toast("HTTPS");return;}
             session="";origin=value;demo=false;
             String user=email.getText().toString().trim(),pwd=pass.getText().toString();pass.setText("");
             task(()->{
@@ -121,10 +119,14 @@ public class Main extends Activity implements LocationListener {
                 return dashboard;
             });
         });
+        button(card,lang("فصل الحاسوب","Dissocier"),false,()->{
+            settings.edit().remove("server").apply();origin="";session="";login();
+        });
+        }
         button(root,lang("Français","العربية"),false,()->{rtl=!rtl;login();});
     }
     private void sample(){
-        demo=true;logged=true;name="Amine · DEMO";tab=0;orders=new JSONArray();
+        demo=true;logged=true;name="أمين · جولة تجريبية";tab=0;orders=new JSONArray();
         try{
             for(int i=0;i<4;i++)orders.put(new JSONObject().put("ref","DZ-210"+i)
                 .put("city",new String[]{"Hydra","El Biar","Kouba","Alger"}[i])
@@ -180,6 +182,7 @@ public class Main extends Activity implements LocationListener {
         LinearLayout hero=block(root,navy,false);
         text(hero,name,22,white);text(hero,lang("المبلغ المحصّل","Total encaissé"),14,0xffb5efd8);
         text(hero,cash+" DZD",28,white);
+        if(demo)button(hero,lang("ربط حساب الشركة","Associer mon compte"),false,()->{logged=false;orders=new JSONArray();tab=0;login();});
         if(!demo){
             button(hero,lang("تحديث الجولة","Actualiser"),true,()->task(()->api("dashboard",null)));
             if(active>0)button(hero,sharing?lang("إيقاف مشاركة الموقع","Arrêter le GPS"):lang("مشاركة الموقع مع الشركة أثناء فتح التطبيق","Partager ma position avec la société au premier plan"),false,()->{if(sharing){stopGPS();desk();}else startGPS();});

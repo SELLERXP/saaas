@@ -18,6 +18,16 @@ function gateway(upstream = base) {
       res.end(data);
     };
     try {
+      if (req.method === "GET" && req.url === "/pair" && server.code) {
+        res.writeHead(200, {
+          "Content-Type": "text/html;charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Frame-Options": "DENY",
+        });
+        return res.end(
+          `<meta name="viewport" content="width=device-width"><body dir="rtl" style="text-align:center;font:20px system-ui;padding:48px"><h2>Wassal Driver</h2><p>تأكد أن الاسم مطابق للحاسوب</p><p>${server.code}</p><a style="display:inline-block;padding:16px;background:#047857;color:white;border-radius:16px" href="wassaldz://pair?server=${server.code}">فتح تطبيق وصّال</a>`,
+        );
+      }
       const route = req.url.slice(8),
         login = route === "login";
       if (
@@ -96,6 +106,21 @@ async function main() {
   )
     throw Error("Download verification failed");
   fs.writeFileSync(exe, bytes, { flag: "wx" });
+  const qrFile = path.join(path.dirname(exe), "qr.cjs");
+  const js = Buffer.from(
+    await (
+      await fetch(
+        "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js",
+      )
+    ).arrayBuffer(),
+  );
+  if (
+    crypto.createHash("sha256").update(js).digest("hex") !==
+    "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780"
+  )
+    throw Error("QR verification failed");
+  fs.writeFileSync(qrFile, js, { flag: "wx" });
+  const qr = require(qrFile)(0, "M");
   const server = gateway();
   server.listen(0, "127.0.0.1", () => {
     const child = spawn(exe, [
@@ -113,6 +138,15 @@ async function main() {
       )?.[0];
       if (url && !shown) {
         shown = true;
+        server.code = new URL(url).hostname.split(".")[0];
+        qr.addData(url + "/pair");
+        qr.make();
+        const page = path.join(path.dirname(exe), "pair.html");
+        fs.writeFileSync(
+          page,
+          `<meta charset="utf-8"><body style="font:22px system-ui;text-align:center"><h2>Wassal Driver</h2>امسح الرمز بكاميرا الهاتف وافتح تطبيق وصّال<p>${qr.createSvgTag(7)}</p>${server.code}`,
+        );
+        spawn("explorer.exe", [page]).on("error", () => console.log(page));
         console.log(
           "\nWASSAL DRIVER URL\n" +
             url +
