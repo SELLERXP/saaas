@@ -21,7 +21,8 @@ const web = {
 for (const key of ["OWNER_PASSWORD", "OWNER_EMAIL", "DATABASE_URL"])
   delete web[key];
 for (const key of Object.keys(web))
-  if (/^(WA_|TWILIO_|MESSAGE_KEY|AUTO_MESSAGES)/.test(key)) delete web[key];
+  if (/^(WASSAL_DB_|WA_|TWILIO_|MESSAGE_KEY|AUTO_MESSAGES)/.test(key))
+    delete web[key];
 if (dev)
   launch(["server/main.cjs"], {
     ...web,

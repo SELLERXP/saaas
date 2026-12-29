@@ -26,7 +26,7 @@ const order = z.object({
 });
 module.exports = function ({ db, id, token, hash, check, messages }) {
   async function transaction(fn) {
-    if (!process.env.DATABASE_URL) return db.transaction(fn);
+    if (!process.env.DATABASE_URL && !process.env.WASSAL_DB_PROJECT) return db.transaction(fn);
     const client = await db.connect();
     try {
       await client.query("BEGIN");
