@@ -88,17 +88,37 @@ public class Main extends Activity implements LocationListener {
         text(card,lang("تسجيل الدخول","Connexion"),20,navy);
         text(card,lang("استعمل رابط HTTPS الموثوق من شركتك فقط","Utilisez uniquement le domaine HTTPS de votre société"),13,muted);
         EditText host=input(card,"https://…",InputType.TYPE_TEXT_VARIATION_URI);
+        SharedPreferences settings=getSharedPreferences("connection",MODE_PRIVATE);
+        String saved=settings.getString("server","");
+        host.setTextDirection(View.TEXT_DIRECTION_LTR);
+        host.setText(saved);
+        if(!saved.isEmpty()){
+            host.setEnabled(false);
+            host.setTextColor(navy);
+            button(card,lang("تغيير الرابط المحفوظ","Modifier le serveur enregistré"),false,()->{
+                host.setEnabled(true);
+                host.requestFocus();
+                host.selectAll();
+            });
+        }else{
+            text(card,lang("نحفظ الرابط على هذا الهاتف بعد أول دخول ناجح.","Le serveur sera mémorisé après la première connexion réussie."),13,muted);
+        }
         EditText email=input(card,"Email",InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         EditText pass=input(card,lang("كلمة المرور","Mot de passe"),InputType.TYPE_TEXT_VARIATION_PASSWORD);
         button(card,lang("دخول","Connexion"),true,()->{
             String value=host.getText().toString().trim().replaceAll("/+$","");
             if(!value.matches("https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?")){toast("HTTPS");return;}
-            origin=value;demo=false;
+            session="";origin=value;demo=false;
             String user=email.getText().toString().trim(),pwd=pass.getText().toString();pass.setText("");
             task(()->{
                 JSONObject r=api("login",new JSONObject().put("email",user).put("password",pwd));
                 if(!"driver".equals(r.getString("role"))){api("logout",new JSONObject());session="";throw new IOException();}
-                return api("dashboard",null);
+                JSONObject dashboard=api("dashboard",null);
+                if("driver".equals(dashboard.getJSONObject("u").optString("role"))){
+                    dashboard.getJSONArray("parcels");
+                    settings.edit().putString("server",value).apply();
+                }
+                return dashboard;
             });
         });
         button(root,lang("Français","العربية"),false,()->{rtl=!rtl;login();});
