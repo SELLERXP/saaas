@@ -1,5 +1,7 @@
 # WASSAL DZ
 
+[تحميل تطبيق السائق التجريبي لأندرويد](https://raw.githubusercontent.com/SELLERXP/saaas/wassal-core/releases/Wassal-Driver.apk) · [إعداد الخادم والرسائل](DEPLOYMENT.md)
+
 [لوحة المالك](docs/owner.png) · [لوحة الشركة](docs/company.png) · [لوحة السائق](docs/driver.png) — صور من الاختبارات ببيانات وهمية.
 
 نسخة تطوير محلية. استعمل بيانات وهمية فقط. لتشغيل الموقع والخادم ثبّت Node.js 24 ثم نفّذ الأوامر التالية من مجلد المشروع.
@@ -23,7 +25,7 @@ The API test runs against a disposable database on 4141. For the UI test, use a 
 
 ## Driver client
 
-The mobile browser supports the complete tested workflow. The Flutter source under driver/ needs Flutter stable and a configured Android toolchain. From driver/ run flutter create --platforms=android --project-name wassal_driver . in a working copy, preserving lib/main.dart and pubspec.yaml. Add android.permission.INTERNET to the main manifest, run flutter pub get and flutter analyze, then flutter run --dart-define=API_URL=https://YOUR_HOST with your HTTPS host and no trailing slash. Test on a device before distribution. No APK is included.
+The mobile browser supports the complete tested workflow. The Flutter source under driver/ needs Flutter stable and a configured Android toolchain. From driver/ run flutter create --platforms=android --project-name wassal_driver . in a working copy, preserving lib/main.dart and pubspec.yaml. Add android.permission.INTERNET to the main manifest, run flutter pub get and flutter analyze, then flutter run --dart-define=API_URL=https://YOUR_HOST with your HTTPS host and no trailing slash. Test on a device before distribution. The included pilot APK is built separately from android-driver in Java.
 
 See PROJECT_STATUS.md and ROADMAP.md before deploying. The landing page uses an illustrative route. Live pins use Leaflet and OpenStreetMap tiles, requiring network access. Browser GPS needs localhost or HTTPS. WhatsApp sharing opens the user's own composer.
 
@@ -43,7 +45,7 @@ Create a company key under Import Excel / API. Keep the one-time secret on the s
 {"preview":true,"orders":[{"externalId":"ORD-123","customer":"Test","phone":"0555555555","city":"Oran","address":"Centre","amount":1500}]}
 ```
 
-Set preview to false to create. Each API order requires a stable externalId unique per company. Replays skip existing IDs, including changed payloads. Read results by zero-based index even on HTTP 200. Errors contain invalid field names, duplicate or quota. Successful rows return id, ref and a private link path. Prefix it with the public HTTPS origin. Delivery of links by SMS or WhatsApp requires a separate sender. A local installation needs a reachable endpoint before an outside system can call it.
+Set preview to false to create. Each API order requires a stable externalId unique per company. Replays skip existing IDs, including changed payloads. Read results by zero-based index even on HTTP 200. Errors contain invalid field names, duplicate or quota. Successful rows return id, ref and a private link path. Prefix it with the public HTTPS origin. Delivery of links by SMS or WhatsApp requires configuring a provider per DEPLOYMENT.md. A local installation needs a reachable endpoint before an outside system can call it.
 
 ## تشغيل اللوحات الثلاث على Windows
 

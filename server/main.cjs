@@ -65,7 +65,39 @@ async function start() {
       "owner",
       null,
     );
-  const importOrders = require("./import.cjs")({ db, id, token, hash, check });
+  const messages = require("./messaging.cjs")(process.env, demo);
+  const { share, track } = require("./tracking.cjs");
+  const clearPosition = () =>
+    rows(
+      "delete from positions where updated<now()-interval '60 seconds' or not exists(select 1 from parcels where driver=positions.driver and status='transit')",
+    );
+  await clearPosition();
+  setInterval(
+    () => clearPosition().catch(() => console.warn("GPS cleanup failed")),
+    30000,
+  ).unref();
+  if (!demo) {
+    let working = false;
+    setInterval(async () => {
+      if (working) return;
+      working = true;
+      try {
+        await messages.tick(one);
+      } catch {
+        console.warn("Outbox unavailable");
+      } finally {
+        working = false;
+      }
+    }, 1500).unref();
+  }
+  const importOrders = require("./import.cjs")({
+    db,
+    id,
+    token,
+    hash,
+    check,
+    messages,
+  });
   const roles = demo
     ? await require("./demo.cjs")({ account, rows, id, token })
     : null;
@@ -185,6 +217,8 @@ async function start() {
           });
           return send({ role: user.role });
         }
+        if (route === "track" && !post && key)
+          return send(await track({ one, check, digest: hash(key) }));
         if (route === "location" && key) {
           const where =
             "token=$1 and expires>now() and status='waiting' and company in (select id from companies where active and (expires is null or expires>=current_date))";
@@ -206,8 +240,9 @@ async function start() {
               consent: z.literal(true),
             })
             .parse(b);
+          const tracking = token();
           const result = await one(
-            "update parcels set lat=$2,lng=$3,accuracy=$4,note=$5,consent=now(),token=null,status='ready' where " +
+            "update parcels set tracking_hash=$6,tracking_until=now()+interval '48 hours',lat=$2,lng=$3,accuracy=$4,note=$5,consent=now(),token=null,status='ready' where " +
               where +
               " returning id",
             hash(key),
@@ -215,9 +250,10 @@ async function start() {
             p.lng,
             p.accuracy ?? null,
             p.note,
+            hash(tracking),
           );
           check(result, 410);
-          return send();
+          return send({ link: "/track/" + tracking });
         }
         const sh = hash(
           req.headers.cookie?.match(
@@ -225,11 +261,28 @@ async function start() {
           )?.[1] || "",
         );
         const u = await one(
-          "select u.id,u.name,u.role,u.email,u.zone,u.available,u.company,c.name as brand,c.plan,c.cap,c.expires::text,c.trial,(c.active and (c.expires is null or c.expires>=current_date)) as active from users u join sessions s on s.uid=u.id left join companies c on c.id=u.company where s.hash=$1 and s.expires>now()",
+          "select u.id,u.name,u.role,u.email,u.zone,u.available,u.company,c.name as brand,c.channel,c.plan,c.cap,c.expires::text,c.trial,(c.active and (c.expires is null or c.expires>=current_date)) as active from users u join sessions s on s.uid=u.id left join companies c on c.id=u.company where s.hash=$1 and s.expires>now()",
           sh,
         );
         check(u, 401);
+        if (route === "position" && post)
+          return send(await share({ one, rows, check, u, b }));
+        if (route === "channel" && post) {
+          check(
+            u.role === "admin" &&
+              u.active &&
+              [...messages.channels, "off"].includes(b.channel),
+          );
+          await rows(
+            "update companies set channel=$1 where id=$2",
+            b.channel,
+            u.company,
+          );
+          return send();
+        }
         if (route === "logout" && post) {
+          if (u.role === "driver")
+            await rows("delete from positions where driver=$1", u.id);
           await rows("delete from sessions where hash=$1", sh);
           res.clearCookie(cookieName);
           return send();
@@ -246,7 +299,28 @@ async function start() {
           account,
           id,
         });
-        if (operation) return send(operation);
+        if (operation) {
+          if (route === "dashboard" && u.role === "admin") {
+            operation.channels = messages.channels;
+            operation.messages = await rows(
+              "select o.id,p.ref,o.channel,o.state,o.created from outbox o join parcels p on p.id=o.parcel where o.company=$1 order by o.id desc limit 50",
+              u.company,
+            );
+            operation.positions = u.active
+              ? await rows(
+                  "select v.driver,v.lat,v.lng,v.accuracy,v.updated,d.name from positions v join users d on v.driver=d.id where v.company=$1 and d.available and v.updated>now()-interval '60 seconds' and exists(select 1 from parcels p where p.driver=d.id and p.status='transit')",
+                  u.company,
+                )
+              : [];
+          }
+          if (route === "availability" && !b.available)
+            await rows(
+              "delete from positions where driver=$1 and company=$2",
+              key,
+              u.company,
+            );
+          return send(operation);
+        }
         const c = u.company,
           admin = u.role === "admin";
         check(
@@ -304,6 +378,12 @@ async function start() {
           );
         }
         check(updated, 409);
+        if (action === "location-request")
+          await messages.enqueue(rows, c, u.channel, [
+            { id: key, secret: hash(t), link },
+          ]);
+        if (action === "status" && b.status !== "transit")
+          await clearPosition();
         await rows(
           "insert into events(company,actor,parcel,event) values($1,$2,$3,$4)",
           c,

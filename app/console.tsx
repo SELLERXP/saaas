@@ -1,3 +1,4 @@
+import { Share, Messaging, type Position } from "./live";
 import { useState, type ReactNode } from "react";
 import {
   Bell,
@@ -90,7 +91,16 @@ type Bill = {
   paid: string | null;
 };
 export type Data = {
-  u: Person & Company & { role: string; brand: string };
+  positions: Position[];
+  channels: string[];
+  messages: {
+    id: number;
+    ref: string;
+    state: string;
+    channel: string;
+    created: string;
+  }[];
+  u: Person & Company & { channel: string; role: string; brand: string };
   drivers: Person[];
   parcels: Parcel[];
   companies: Company[];
@@ -306,6 +316,7 @@ export default function Console({
           FileSpreadsheet,
         ],
         [7, customers, UserRound],
+        [21, t("Messages", "الرسائل", "Messages"), Send],
         [15, t("Retours", "المرتجعات", "Returns"), Undo2],
       );
     nav.push(
@@ -728,6 +739,19 @@ export default function Console({
               </button>
             ))}
           </section>
+        )}
+        {driver && (
+          <Share
+            enabled={u.active && u.available && count("transit") > 0}
+            t={t}
+          />
+        )}
+        {tab === 21 && admin && (
+          <Messaging
+            data={data}
+            t={t}
+            save={(channel) => change("channel", { channel })}
+          />
         )}
         {tab === 5 && overview}
         {tab <= 4 && children}

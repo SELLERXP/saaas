@@ -24,7 +24,7 @@ const order = z.object({
     .pipe(z.number().int().min(0).max(10000000)),
   externalId: text.optional(),
 });
-module.exports = function ({ db, id, token, hash, check }) {
+module.exports = function ({ db, id, token, hash, check, messages }) {
   async function transaction(fn) {
     if (!process.env.DATABASE_URL) return db.transaction(fn);
     const client = await db.connect();
@@ -61,7 +61,7 @@ module.exports = function ({ db, id, token, hash, check }) {
     return transaction(async (conn) => {
       const query = async (sql, ...args) => (await conn.query(sql, args)).rows;
       const [account] = await query(
-        "select (active and (expires is null or expires>=current_date)) as active,cap,import_key from companies where id=$1 for update",
+        "select (active and (expires is null or expires>=current_date)) as active,cap,channel,import_key from companies where id=$1 for update",
         company,
       );
       check(account?.active && (!machine || account.import_key === machine));
@@ -114,6 +114,7 @@ module.exports = function ({ db, id, token, hash, check }) {
           ref: row.ref,
           external,
           secret: hash(secret),
+          link: row.link,
         });
       }
       if (batch.length)
@@ -124,6 +125,7 @@ module.exports = function ({ db, id, token, hash, check }) {
           company,
           JSON.stringify(batch),
         );
+      await messages.enqueue(query, company, account.channel, batch);
       if (single) {
         check(!results[0].error, results[0].error === "quota" ? 409 : 400);
         return results[0];

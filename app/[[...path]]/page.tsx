@@ -1,4 +1,5 @@
 "use client";
+import { Track } from "../live";
 import Importer from "../importer";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -67,7 +68,7 @@ export default function Page() {
     [link, K] = useState(""),
     [query, Q] = useState("");
   const t = (fr: string, ar: string, en: string) => [fr, ar, en][lang],
-    loc = path.startsWith("/location/"),
+    loc = path.startsWith("/location/") || path.startsWith("/track/"),
     dash = ["/dashboard", "/super-admin", "/driver"].includes(path),
     login = path === "/login",
     register = path === "/register";
@@ -441,9 +442,30 @@ export default function Page() {
               <ArrowRight />
             </a>
           </section>
+          <section className="wrap driverPromo">
+            <div>
+              <strong>Wassal Driver</strong>
+              <p>
+                Android 8+ ·{" "}
+                {t(
+                  "Essai sans compte",
+                  "جرّب التطبيق بلا حساب",
+                  "Try without an account",
+                )}
+              </p>
+            </div>
+            <a
+              className="btn"
+              href="https://raw.githubusercontent.com/SELLERXP/saaas/wassal-core/releases/Wassal-Driver.apk"
+            >
+              {t("Télécharger", "تحميل", "Download")} APK <ArrowUpRight />
+            </a>
+          </section>
         </>
       ) : path === "/demo" && process.env.NEXT_PUBLIC_DEMO === "yes" ? (
         <Demo t={t} />
+      ) : path.startsWith("/track/") ? (
+        <Track token={path.split("/")[2]} t={t} labels={labels} />
       ) : loc ? (
         <Picker token={path.split("/")[2]} t={t} />
       ) : !dash ? (
@@ -576,7 +598,11 @@ export default function Page() {
                 </select>
               </div>
               {tab === 1 ? (
-                <Picker points={visible.filter((p) => p.lat)} t={t} />
+                <Picker
+                  points={visible.filter((p) => p.lat)}
+                  positions={info.positions}
+                  t={t}
+                />
               ) : !visible.length ? (
                 <p>{t("Aucun colis", "لا توجد طرود", "No parcels")}</p>
               ) : (

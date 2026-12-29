@@ -535,3 +535,73 @@ html[dir="rtl"] .demoHub h1 {
     visibility: hidden;
   }
 }
+.fleet {
+  background: #2563eb;
+  border: 4px solid white;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 9px #2563eb38,
+    0 2px 8px #1237;
+}
+.fleetlist {
+  margin-bottom: 15px;
+}
+.fleetlist i {
+  background: #2563eb;
+}
+.tracker > div:first-child {
+  padding: 25px;
+  background: #10243b;
+  color: white;
+  border-radius: 14px;
+  margin-bottom: 22px;
+}
+.tracker > div:first-child small {
+  color: #a7f3d0;
+}
+.tracker > div:first-child svg {
+  width: 44px;
+  height: 44px;
+  color: #34d399;
+}
+.trackstats {
+  display: flex;
+  gap: 13px;
+  flex-wrap: wrap;
+}
+.trackstats b {
+  background: var(--tint);
+  display: flex;
+  align-items: center;
+  padding: 18px;
+  gap: 10px;
+  flex: 1;
+  border-radius: 14px;
+}
+.tracker p {
+  margin: 18px 0;
+  font-size: 14px;
+}
+.driverPromo {
+  background: #102a39;
+  color: white;
+  border-radius: 24px;
+  padding: clamp(22px, 4vw, 48px);
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 54px;
+}
+.driverPromo strong {
+  font-size: 26px;
+}
+.driverPromo p {
+  color: #bde6df;
+  margin: 8px 0 0;
+}
+.driverPromo .btn {
+  background: #71ecc1;
+  color: #102a39;
+}

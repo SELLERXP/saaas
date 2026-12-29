@@ -7,9 +7,10 @@ const { chromium } = require("playwright"),
     args: ["--no-sandbox"],
   });
   try {
-    const p = await browser.newPage({
+    const context = await browser.newContext({
       viewport: { width: 1400, height: 1050 },
     });
+    const p = await context.newPage();
     await p.addInitScript(() => (localStorage.lang = "1"));
     p.setDefaultTimeout(45000);
     const errors = [];
@@ -27,6 +28,30 @@ const { chromium } = require("playwright"),
       await p.waitForSelector(".kpis");
       console.log(role, p.url());
       await p.screenshot({ path: "/tmp/" + role + "6.png", fullPage: true });
+      if (role === "admin") {
+        await p.locator('[data-nav="21"]').click();
+        await p.getByRole("button", { name: "SMS", exact: true }).click();
+        await p.waitForSelector(".notice");
+        assert.equal(await p.locator(".notice.bad").count(), 0);
+      }
+      if (role === "driver") {
+        await p.context().grantPermissions(["geolocation"]);
+        await p
+          .context()
+          .setGeolocation({ latitude: 36.75, longitude: 3.04, accuracy: 12 });
+        const posted = p.waitForResponse((r) => r.url().endsWith("/position"));
+        await p.getByRole("button", { name: "مشاركة الموقع" }).click();
+        assert.equal((await posted).status(), 200);
+        const admin = await p.context().newPage();
+        await admin.goto(base + "/dashboard?demo=1");
+        await admin.locator('[data-nav="1"]').click();
+        await admin.waitForSelector(".fleet");
+        await admin.close();
+        await p.bringToFront();
+        const stop = p.getByRole("button", { name: "إيقاف المشاركة" });
+        if (await stop.isVisible()) await stop.click();
+        console.log("GPS + map verified");
+      }
       const ids = await p
         .locator("[data-nav]")
         .evaluateAll((els) => els.map((e) => e.dataset.nav));
@@ -64,6 +89,12 @@ const { chromium } = require("playwright"),
     await p.check("[type=checkbox]");
     await p.locator("form button").last().click();
     await p.getByText("تم تأكيد العنوان").waitFor();
+    await p.getByText("تتبّع طردي").click();
+    await p.waitForSelector(".tracker");
+    const dash = await p.request.get(base + "/sandbox/v1/dashboard", {
+      headers: { "x-demo-view": "admin" },
+    });
+    assert.equal((await dash.json()).messages[0].state, "simulated");
     assert.deepEqual(errors, []);
     console.log(
       "verified independent demo sessions, recipient confirmation and real data isolation",

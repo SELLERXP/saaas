@@ -1,3 +1,4 @@
+import type { Position } from "./live";
 import SearchAddress from "./search";
 import { useState, useEffect, useRef } from "react";
 import type { Map as GeoMap } from "leaflet";
@@ -7,10 +8,12 @@ type Point = { lat: number; lng: number; accuracy?: number; ref?: string };
 export default function Picker({
   token,
   points,
+  positions,
   t,
 }: {
   token?: string;
   points?: Point[];
+  positions?: Position[];
   t: (a: string, b: string, c: string) => string;
 }) {
   const el = useRef<HTMLDivElement>(null),
@@ -30,7 +33,10 @@ export default function Picker({
         .then(I)
         .catch(() => E("link"));
   }, [token]);
-  const key = JSON.stringify(points);
+  const [tracking, follow] = useState("");
+  const key = JSON.stringify(points?.map((p) => [p.lat, p.lng, p.ref]));
+  const liveKey = JSON.stringify(positions);
+  const vehicles = useRef<import("leaflet").LayerGroup | null>(null);
   useEffect(() => {
     let closed = false;
     import("leaflet").then((L) => {
@@ -66,6 +72,31 @@ export default function Picker({
       map.current = null;
     };
   }, [key, done, !!info]);
+  useEffect(() => {
+    if (!positions) return;
+    let closed = false;
+    import("leaflet").then((L) => {
+      if (closed || !map.current) return;
+      vehicles.current?.remove();
+      const layer = (vehicles.current = L.layerGroup().addTo(map.current));
+      for (const v of positions) {
+        const title = document.createElement("span");
+        title.textContent = v.name + " · ±" + Math.round(v.accuracy) + " m";
+        L.marker(v, {
+          icon: L.divIcon({ className: "fleet", iconSize: [26, 26] }),
+          zIndexOffset: 1000,
+        })
+          .bindTooltip(title)
+          .addTo(layer);
+      }
+    });
+    return () => {
+      closed = true;
+      vehicles.current?.remove();
+      vehicles.current = null;
+    };
+  }, [liveKey, key]);
+
   useEffect(() => {
     let clear = () => {};
     if (pin)
@@ -115,6 +146,20 @@ export default function Picker({
     return (
       <>
         {search}
+        {!!positions?.length && (
+          <div className="row fleetlist">
+            {positions.map((v) => (
+              <button
+                className="light"
+                key={v.driver}
+                onClick={() => map.current?.setView([v.lat, v.lng], 15)}
+              >
+                <i />
+                {v.name} · {new Date(v.updated).toLocaleTimeString()}
+              </button>
+            ))}
+          </div>
+        )}
         {!points.length && (
           <p>
             {t(
@@ -139,6 +184,11 @@ export default function Picker({
               "Location confirmed",
             )}
           </h2>
+          {tracking && (
+            <a className="btn" href={tracking}>
+              {t("Suivre mon colis", "تتبّع طردي", "Track my delivery")}
+            </a>
+          )}
         </>
       ) : err === "link" ? (
         t(
@@ -154,11 +204,12 @@ export default function Picker({
           onSubmit={async (e) => {
             e.preventDefault();
             try {
-              await api("location/" + token, {
+              const confirmation = await api("location/" + token, {
                 ...pin,
                 consent: true,
                 note: new FormData(e.currentTarget).get("note"),
               });
+              follow(confirmation.link);
               D(true);
             } catch {
               E("save");

@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wassal
+      POSTGRES_USER: wassal
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?use a random hexadecimal database password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U wassal -d wassal"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://wassal:${DB_PASSWORD}@db:5432/wassal
+      PUBLIC_ORIGIN: https://${DOMAIN:?supply a domain}
+      OWNER_EMAIL: ${OWNER_EMAIL:-}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:-}
+      AUTO_MESSAGES: ${AUTO_MESSAGES:-off}
+      MESSAGE_KEY: ${MESSAGE_KEY:-}
+      TWILIO_SID: ${TWILIO_SID:-}
+      TWILIO_AUTH: ${TWILIO_AUTH:-}
+      TWILIO_FROM: ${TWILIO_FROM:-}
+      WA_PHONE_ID: ${WA_PHONE_ID:-}
+      WA_TOKEN: ${WA_TOKEN:-}
+      WA_VERSION: ${WA_VERSION:-}
+      WA_TEMPLATE: ${WA_TEMPLATE:-}
+      WA_LANGUAGE: ${WA_LANGUAGE:-fr}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/api/v1/dashboard').then(r=>process.exit(r.status===401?0:1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 4
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls:/data
+volumes:
+  pgdata:
+  tls:

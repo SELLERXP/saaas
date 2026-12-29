@@ -7,7 +7,9 @@ test("recipient consent, isolation, dispatch and COD", async (t) => {
     {
       env: {
         ...process.env,
-        DATABASE_URL: "",
+        AUTO_MESSAGES: "",
+        WASSAL_DEMO: "",
+        DATABASE_URL: process.env.WASSAL_TEST_DB || "",
         API_PORT: 4141,
         DATA_DIR: "memory://",
         OWNER_EMAIL: "owner@example.com",
@@ -81,7 +83,10 @@ test("recipient consent, isolation, dispatch and COD", async (t) => {
   assert.equal((await call("", loc)).name, "alpha");
   const point = { lat: 36.74, lng: 3.1, consent: true };
   await call("", loc, { ...point, consent: false }, 400);
-  await call("", loc, point);
+  const tracking = (await call("", loc, point)).link.slice(1);
+  assert.equal((await call("", tracking)).km, null);
+  await call(a, "channel", { channel: "sms" }, 403);
+  await call(a, "position", { ...point, accuracy: 20 }, 403);
   await call("", loc, point, 410);
   assert.equal((await call(b, "dashboard")).parcels.length, 0);
   await call(b, url + "/assign", { driver: other.id }, 409);
@@ -89,9 +94,23 @@ test("recipient consent, isolation, dispatch and COD", async (t) => {
   await call(a, url + "/assign", { driver: d.id });
   const driver = (await call("", "login", auth("driver"))).cookie;
   await call(driver, url + "/status", { status: "delivered", paid: true }, 409);
+  const gps = { lat: 36.78, lng: 3.11, accuracy: 25, consent: true };
+  await call(driver, "position", gps, 409);
   await call(driver, url + "/status", { status: "transit" });
+  await call(driver, "position", { ...gps, consent: false }, 400);
+  await call(driver, "position", gps);
+  assert.equal((await call(a, "dashboard")).positions.length, 1);
+  assert.equal((await call(b, "dashboard")).positions.length, 0);
+  const snapshot = await call("", tracking);
+  assert.ok(snapshot.km > 0);
+  assert.equal(snapshot.lat, undefined);
+  await call(driver, "position", { stop: true });
+  assert.equal((await call("", tracking)).km, null);
+  await call(driver, "position", gps);
   await call(driver, url + "/status", { status: "delivered", paid: true });
   assert.equal((await call(a, "dashboard")).parcels[0].paid, true);
+  assert.equal((await call(a, "dashboard")).positions.length, 0);
+  assert.equal((await call("", tracking)).status, "delivered");
   const owner = (await call("", "login", auth("owner"))).cookie;
   const cid = (await call(a, "dashboard")).u.company;
   await call("", "switch", { role: "owner" }, 401);
@@ -137,4 +156,61 @@ test("recipient consent, isolation, dispatch and COD", async (t) => {
     active: false,
   });
   await call(a, "drivers", auth("blocked"), 403);
+});
+test("outbox encryption, provider formats, simulation, no live messages", async () => {
+  const factory = require("./messaging.cjs");
+  const config = {
+    AUTO_MESSAGES: "enabled",
+    MESSAGE_KEY: "a".repeat(64),
+    PUBLIC_ORIGIN: "https://example.test",
+    TWILIO_SID: "fake",
+    TWILIO_FROM: "test",
+    TWILIO_AUTH: "stub",
+    WA_TOKEN: "stub",
+    WA_PHONE_ID: "000",
+    WA_TEMPLATE: "test",
+    WA_VERSION: "v23.0",
+  };
+  for (const channel of ["sms", "whatsapp"]) {
+    let job,
+      ack,
+      sent = 0;
+    const m = factory(config, false, async (url, o) => {
+      sent++;
+      assert.ok(String(o.body).includes("213555555555"));
+      assert.ok(
+        decodeURIComponent(String(o.body)).includes(
+          "https://example.test/location/unique",
+        ),
+      );
+      return {
+        ok: true,
+        json: async () => ({ sid: "id", messages: [{ id: "id" }] }),
+      };
+    });
+    await m.enqueue(
+      async (sql, c, ch, state, raw) => {
+        job = { ...JSON.parse(raw)[0], channel: ch, state };
+      },
+      "c",
+      channel,
+      [{ link: "/location/unique", id: "1", secret: "hash" }],
+    );
+    assert.ok(!job.payload.includes("unique"));
+    await m.tick(async (sql, s) =>
+      sql.includes("skip locked")
+        ? job
+        : sql.includes("select p.phone")
+          ? { phone: "0555555555", ref: "DZ" }
+          : (ack = s),
+    );
+    assert.equal(sent, 1);
+    assert.equal(ack, "accepted");
+  }
+  await factory({}, true).enqueue(
+    async (sql, c, ch, state) => assert.equal(state, "simulated"),
+    "c",
+    "sms",
+    [{ id: "1", link: "test" }],
+  );
 });

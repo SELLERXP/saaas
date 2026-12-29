@@ -1,0 +1,14 @@
+*
+!app/
+!app/**
+!public/
+!public/alger.svg
+!server/
+!server/**
+!run.cjs
+!package*.json
+!next.config.mjs
+!tsconfig.json
+!next-env.d.ts
+public/.local*
+public/.local*/**

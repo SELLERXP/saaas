@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+tools=${BUILD_TOOLS:-${ANDROID_HOME:-}/build-tools/35.0.0}
+platform=${PLATFORM_JAR:-${ANDROID_HOME:-}/platforms/android-35/android.jar}
+out=$(mktemp -d)
+mkdir -p "$out/classes" "$out/dex"
+if [ -n "${ECJ:-}" ]; then
+ java -jar "$ECJ" -proc:none -encoding UTF-8 -1.8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" -d "$out/classes" src/Main.java
+else
+ javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" -d "$out/classes" src/Main.java
+fi
+"$tools/aapt" package -f -M AndroidManifest.xml -S res -I "$platform" -F "$out/driver.apk"
+"$tools/d8" --min-api 26 --lib "$platform" --output "$out/dex" "$out"/classes/dz/wassal/courier/*.class
+(cd "$out/dex" && zip -q "$out/driver.apk" classes.dex)
+"$tools/zipalign" -f 4 "$out/driver.apk" "$out/aligned.apk"
+: "${KEYSTORE:?Set KEYSTORE to a disposable pilot keystore outside the repository}"
+: "${KS_PASS:?Set KS_PASS}"
+"$tools/apksigner" sign --ks "$KEYSTORE" --ks-pass env:KS_PASS --out "$out/Wassal-Driver.apk" "$out/aligned.apk"
+"$tools/apksigner" verify --verbose "$out/Wassal-Driver.apk"
+"$tools/aapt" dump badging "$out/Wassal-Driver.apk" | head -8 || true
+cp "$out/Wassal-Driver.apk" "${APK_OUT:-$out/result.apk}"
+echo "Built $out/Wassal-Driver.apk"
