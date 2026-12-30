@@ -4,7 +4,15 @@ import { useState, useEffect, useRef } from "react";
 import type { Map as GeoMap } from "leaflet";
 import { LocateFixed, CheckCircle } from "lucide-react";
 import { api } from "./api";
-type Point = { lat: number; lng: number; accuracy?: number; ref?: string };
+type Point = {
+  lat: number;
+  lng: number;
+  accuracy?: number;
+  ref?: string;
+  customer?: string;
+  city?: string;
+  status?: string;
+};
 export default function Picker({
   token,
   points,
@@ -18,7 +26,13 @@ export default function Picker({
 }) {
   const el = useRef<HTMLDivElement>(null),
     map = useRef<GeoMap | null>(null);
-  const [pin, P] = useState<Point>(),
+  const requestId = useRef(0);
+  function P(point: Point) {
+    requestId.current++;
+    setPin(point);
+    E("");
+  }
+  const [pin, setPin] = useState<Point>(),
     [info, I] = useState<{
       name: string;
       city: string;
@@ -34,44 +48,176 @@ export default function Picker({
         .catch(() => E("link"));
   }, [token]);
   const [tracking, follow] = useState("");
+  const [ready, setReady] = useState(0);
+  const [offline, setOffline] = useState(false);
   const key = JSON.stringify(points?.map((p) => [p.lat, p.lng, p.ref]));
+  const details = JSON.stringify(
+    points?.map((p) => [p.status, p.customer, p.city]),
+  );
   const liveKey = JSON.stringify(positions);
   const vehicles = useRef<import("leaflet").LayerGroup | null>(null);
   useEffect(() => {
     let closed = false;
+    let watcher: ResizeObserver | undefined;
     import("leaflet").then((L) => {
       if (closed || !el.current) return;
       const m = (map.current = L.map(el.current, {
-        zoomAnimation: false,
-        fadeAnimation: false,
-        markerZoomAnimation: false,
+        scrollWheelZoom: !token,
       }).setView([36.75, 3.06], 10));
+      watcher = new ResizeObserver(() => m.invalidateSize());
+      watcher.observe(el.current);
+      L.control.scale({ imperial: false }).addTo(m);
+      let me: import("leaflet").CircleMarker | undefined;
+      let ring: import("leaflet").Circle | undefined;
+      const button = L.DomUtil.create("button", "locate");
+      button.type = "button";
+      button.textContent = t("Ma position", "موقعي", "My location");
+      m.on("locationfound", (e) => {
+        me?.remove();
+        ring?.remove();
+        ring = L.circle(e.latlng, {
+          radius: e.accuracy,
+          weight: 1,
+          interactive: false,
+        }).addTo(m);
+        me = L.circleMarker(e.latlng, {
+          radius: 8,
+          color: "white",
+          fillColor: "#2563eb",
+          fillOpacity: 1,
+        })
+          .addTo(m)
+          .bindTooltip("± " + Math.round(e.accuracy) + " m");
+      });
+      m.on("locationerror", () => {
+        button.textContent = t(
+          "Position refusée ou indisponible",
+          "الموقع مرفوض أو غير متاح",
+          "Location denied or unavailable",
+        );
+      });
+      const locate = () =>
+        m.locate({
+          setView: true,
+          maxZoom: 16,
+          enableHighAccuracy: true,
+          timeout: 12000,
+        });
+      const control = new L.Control({ position: "topright" });
+      control.onAdd = () => {
+        L.DomEvent.disableClickPropagation(button);
+        button.onclick = points ? locate : gps;
+        return button;
+      };
+      control.addTo(m);
+
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution:
           '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>',
         referrerPolicy: "origin",
-      }).addTo(m);
-      const icon = L.divIcon({ className: "dot", iconSize: [22, 22] });
+      })
+        .on("tileerror", () => setOffline(true))
+        .on("tileload", () => setOffline(false))
+        .addTo(m);
       if (points) {
-        for (const p of points)
-          L.marker(p, { icon })
-            .addTo(m)
-            .bindTooltip(p.ref || "");
         if (points.length)
           m.fitBounds(
             points.map((p) => [p.lat, p.lng]),
             { animate: false, maxZoom: 15, padding: [30, 30] },
           );
       } else m.on("click", (e) => P({ lat: e.latlng.lat, lng: e.latlng.lng }));
+      setReady((n) => n + 1);
     });
     return () => {
       closed = true;
+      requestId.current++;
+      watcher?.disconnect();
       map.current?.stop();
       map.current?.remove();
       map.current = null;
     };
-  }, [key, done, !!info]);
+  }, [key, done, !!info, token, t("fr", "ar", "en")]);
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !points) return;
+    let closed = false;
+    let clear = () => {};
+    import("leaflet").then((L) => {
+      if (closed) return;
+      const card = (p: Point) => {
+        const card = document.createElement("div");
+        card.className = "parcelCard";
+        for (const line of [p.ref, p.customer, p.city]) {
+          if (!line) continue;
+          const row = document.createElement("span");
+          row.textContent = line;
+          card.append(row);
+        }
+        const go = document.createElement("a");
+        go.href = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+        go.target = "_blank";
+        go.rel = "noreferrer";
+        go.textContent = t("Itinéraire", "الاتجاهات", "Directions");
+        card.append(go);
+        return card;
+      };
+      const layer = L.layerGroup().addTo(m);
+      const draw = () => {
+        layer.clearLayers();
+        const zoom = m.getZoom();
+        const groups: { x: number; y: number; items: Point[] }[] = [];
+        for (const p of points) {
+          const { x, y } = m.project(p, zoom);
+          const near = groups.find((g) => Math.hypot(g.x - x, g.y - y) < 32);
+          if (near) near.items.push(p);
+          else groups.push({ x, y, items: [p] });
+        }
+        for (const { items } of groups) {
+          const [first] = items;
+          if (items.length === 1) {
+            L.marker(first, {
+              icon: L.divIcon({
+                className: "dot " + (first.status || ""),
+                iconSize: [22, 22],
+              }),
+              title: first.ref,
+            })
+              .addTo(layer)
+              .bindPopup(card(first));
+            continue;
+          }
+          const marker = L.marker(first, {
+            icon: L.divIcon({
+              className: "cluster",
+              html: String(items.length),
+              iconSize: [34, 34],
+            }),
+            title: String(items.length),
+          }).addTo(layer);
+          if (zoom < 17)
+            marker.on("click", () => m.setView(first, Math.min(zoom + 3, 17)));
+          else {
+            const list = document.createElement("div");
+            list.className = "parcelList";
+            list.append(...items.map(card));
+            marker.bindPopup(list);
+          }
+        }
+      };
+      m.on("zoomend", draw);
+      draw();
+
+      clear = () => {
+        m.off("zoomend", draw);
+        layer.remove();
+      };
+    });
+    return () => {
+      closed = true;
+      clear();
+    };
+  }, [key, details, ready]);
   useEffect(() => {
     if (!positions) return;
     let closed = false;
@@ -95,13 +241,14 @@ export default function Picker({
       vehicles.current?.remove();
       vehicles.current = null;
     };
-  }, [liveKey, key]);
+  }, [liveKey, ready]);
 
   useEffect(() => {
+    let closed = false;
     let clear = () => {};
     if (pin)
       import("leaflet").then((L) => {
-        if (!map.current) return;
+        if (closed || !map.current) return;
         const marker = L.marker(pin, {
           draggable: true,
           icon: L.divIcon({ className: "dot", iconSize: [24, 24] }),
@@ -110,22 +257,45 @@ export default function Picker({
           const { lat, lng } = marker.getLatLng();
           P({ lat, lng });
         });
-        clear = () => marker.remove();
+        const area = pin.accuracy
+          ? L.circle(pin, {
+              radius: pin.accuracy,
+              weight: 1,
+              color: "#047e5d",
+              interactive: false,
+            }).addTo(map.current)
+          : null;
+        clear = () => {
+          marker.remove();
+          area?.remove();
+        };
       });
-    return () => clear();
-  }, [pin]);
+    return () => {
+      closed = true;
+      clear();
+    };
+  }, [pin, ready]);
   function gps() {
     E("");
     if (!navigator.geolocation) return E("gps");
+    const id = ++requestId.current;
     navigator.geolocation.getCurrentPosition(
       ({ coords: c }) => {
+        if (id !== requestId.current) return;
         P({ lat: c.latitude, lng: c.longitude, accuracy: c.accuracy });
         map.current?.setView([c.latitude, c.longitude], 17);
       },
-      () => E("gps"),
+      () => {
+        if (id === requestId.current) E("gps");
+      },
       { enableHighAccuracy: true, timeout: 12000 },
     );
   }
+  const mapError = t(
+    "Carte indisponible. Vérifiez la connexion.",
+    "تعذر تحميل الخريطة. تحقق من الاتصال.",
+    "Map unavailable. Check your connection.",
+  );
   const search = (
     <SearchAddress
       initial={info ? [info.address, info.city].filter(Boolean).join(", ") : ""}
@@ -169,7 +339,17 @@ export default function Picker({
             )}
           </p>
         )}
-        <div className="geo" ref={el} />
+        {offline && <p role="status">{mapError}</p>}
+        <div className="geo" dir="ltr" ref={el} />
+        <div className="legend">
+          <span>{t("En cours", "قيد التحضير", "Open")}</span>
+          <span className="transit">
+            {t("En livraison", "قيد التوصيل", "In transit")}
+          </span>
+          <span className="delivered">
+            {t("Livré", "تم التسليم", "Delivered")}
+          </span>
+        </div>
       </>
     );
   return (
@@ -245,7 +425,8 @@ export default function Picker({
             "اضغط على الخريطة لتحديد أو تعديل الموقع.",
             "Tap the map to set or move the pin.",
           )}
-          <div ref={el} className="geo" />
+          {offline && <p role="status">{mapError}</p>}
+          <div ref={el} dir="ltr" className="geo" />
           {pin && (
             <small dir="ltr">
               {pin.lat.toFixed(5)}, {pin.lng.toFixed(5)}{" "}

@@ -43,9 +43,29 @@ const { chromium } = require("playwright"),
         await p.getByRole("button", { name: "مشاركة الموقع" }).click();
         assert.equal((await posted).status(), 200);
         const admin = await p.context().newPage();
+        let delivered = false;
+        await admin.route("**/sandbox/v1/dashboard", async (route) => {
+          const response = await route.fetch();
+          const json = await response.json();
+          json.parcels = [
+            {
+              ...json.parcels[0],
+              ref: "MAP-1",
+              customer: "Map Recipient",
+              lat: 36.72,
+              lng: 3.12,
+              status: delivered ? "delivered" : "transit",
+            },
+          ];
+          await route.fulfill({ response, json });
+        });
         await admin.goto(base + "/dashboard?demo=1");
         await admin.locator('[data-nav="1"]').click();
         await admin.waitForSelector(".fleet");
+        await admin.locator(".geo .dot.transit").click();
+        await admin.locator(".parcelCard").getByText("Map Recipient").waitFor();
+        delivered = true;
+        await admin.waitForSelector(".geo .dot.delivered", { timeout: 20000 });
         await admin.close();
         await p.bringToFront();
         const stop = p.getByRole("button", { name: "إيقاف المشاركة" });
@@ -84,8 +104,22 @@ const { chromium } = require("playwright"),
     );
     await p.goto(base + "/demo");
     await p.waitForSelector("body[data-ready]");
+    await p.addInitScript(() => {
+      window.gpsCalls = 0;
+      const get = navigator.geolocation.getCurrentPosition.bind(
+        navigator.geolocation,
+      );
+      navigator.geolocation.getCurrentPosition = (...args) => {
+        window.gpsCalls++;
+        get(...args);
+      };
+    });
     await p.locator(".demoHub button").last().click();
     await p.locator(".leaflet-container").click();
+    await p.waitForSelector(".geo .dot");
+    assert.equal(await p.evaluate(() => window.gpsCalls), 0);
+    await p.locator(".geo button.locate").click();
+    await p.getByText(/36.75000, 3.04000/).waitFor();
     await p.check("[type=checkbox]");
     await p.locator("form button").last().click();
     await p.getByText("تم تأكيد العنوان").waitFor();

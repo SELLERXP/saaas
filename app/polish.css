@@ -1,0 +1,144 @@
+/* Map */
+.geo {
+  height: clamp(360px, 65vh, 640px);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  margin-block: 12px;
+}
+.narrow .geo {
+  height: clamp(300px, 48vh, 420px);
+}
+main.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}
+.dot.transit {
+  background: #d97706;
+}
+.dot.delivered {
+  background: #64748b;
+}
+.parcelCard {
+  display: grid;
+  gap: 4px;
+  min-width: 150px;
+  text-align: start;
+  unicode-bidi: plaintext;
+}
+.parcelCard span:first-child {
+  font-weight: 700;
+}
+.leaflet-container a.leaflet-popup-close-button {
+  color: #475569;
+}
+.leaflet-container .parcelCard a {
+  color: #047e5d;
+  padding-block: 6px;
+}
+
+/* General */
+main {
+  background: var(--tint);
+}
+header {
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+button:hover,
+.btn:hover {
+  transform: none;
+}
+:focus-visible {
+  outline: 3px solid #10b981;
+  outline-offset: 2px;
+}
+button,
+.btn {
+  min-height: 44px;
+  padding-block: 10px;
+}
+.zoom button,
+.float button,
+button.plain {
+  min-height: 0;
+}
+h2 {
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.3;
+}
+html[dir="rtl"] h2,
+html[dir="rtl"] .logo {
+  letter-spacing: 0;
+}
+.panel {
+  box-shadow: 0 1px 3px #1020300f;
+}
+.metrics .panel {
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+.addressSearch {
+  display: grid;
+  gap: 8px;
+}
+.addressSearch .row {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.addressSearch input {
+  min-width: 0;
+  margin: 0;
+}
+.addressSearch button.light {
+  justify-content: start;
+  text-align: start;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+.cluster {
+  display: grid;
+  place-items: center;
+  background: #0b1220;
+  color: white;
+  border: 3px solid white;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.parcelList {
+  display: grid;
+  gap: 14px;
+  max-height: 240px;
+  overflow: auto;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 13px;
+}
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: #059669;
+}
+.legend .transit::before {
+  background: #d97706;
+}
+.legend .delivered::before {
+  background: #64748b;
+}
+.leaflet-control.locate {
+  min-height: 40px;
+  padding: 8px 12px;
+  background: white;
+  color: #0b1220;
+  border: 1px solid #0003;
+}
