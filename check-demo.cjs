@@ -66,6 +66,24 @@ const { chromium } = require("playwright"),
         await admin.locator(".parcelCard").getByText("Map Recipient").waitFor();
         delivered = true;
         await admin.waitForSelector(".geo .dot.delivered", { timeout: 20000 });
+        const locate = admin.locator(".geo button.locate");
+        await admin
+          .context()
+          .setGeolocation({ latitude: 52.54, longitude: 19.74, accuracy: 10 });
+        await locate.click();
+        await admin
+          .locator(".gpsFeedback")
+          .filter({ hasText: /hors|خارج|outside/ })
+          .waitFor();
+        assert.equal(
+          await admin.locator(".geo .dot.delivered").isVisible(),
+          true,
+        );
+        await admin
+          .context()
+          .setGeolocation({ latitude: 36.75, longitude: 3.04, accuracy: 12 });
+        await locate.click();
+        await admin.waitForSelector(".geo .leaflet-overlay-pane path");
         await admin.close();
         await p.bringToFront();
         const stop = p.getByRole("button", { name: "إيقاف المشاركة" });
@@ -118,6 +136,20 @@ const { chromium } = require("playwright"),
     await p.locator(".leaflet-container").click();
     await p.waitForSelector(".geo .dot");
     assert.equal(await p.evaluate(() => window.gpsCalls), 0);
+    for (const [latitude, longitude, accuracy, warning] of [
+      [52.54, 19.74, 10, /خارج/],
+      [36.8, 10.18, 8, /خارج/],
+      [36.75, 3.04, 800, /100/],
+    ]) {
+      await context.setGeolocation({ latitude, longitude, accuracy });
+      await p.locator(".geo button.locate").click();
+      await p.locator(".gpsFeedback").filter({ hasText: warning }).waitFor();
+    }
+    await context.setGeolocation({
+      latitude: 36.75,
+      longitude: 3.04,
+      accuracy: 12,
+    });
     await p.locator(".geo button.locate").click();
     await p.getByText(/36.75000, 3.04000/).waitFor();
     await p.check("[type=checkbox]");

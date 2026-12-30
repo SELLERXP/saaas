@@ -1,4 +1,5 @@
 import type { Position } from "./live";
+import { insideAlgeria } from "./country";
 import SearchAddress from "./search";
 import { useState, useEffect, useRef } from "react";
 import type { Map as GeoMap } from "leaflet";
@@ -26,9 +27,13 @@ export default function Picker({
 }) {
   const el = useRef<HTMLDivElement>(null),
     map = useRef<GeoMap | null>(null);
+  const [locating, busy] = useState(false);
+  const [notice, notify] = useState("");
   const requestId = useRef(0);
   function P(point: Point) {
     requestId.current++;
+    busy(false);
+    notify("");
     setPin(point);
     E("");
   }
@@ -89,24 +94,10 @@ export default function Picker({
           .addTo(m)
           .bindTooltip("± " + Math.round(e.accuracy) + " m");
       });
-      m.on("locationerror", () => {
-        button.textContent = t(
-          "Position refusée ou indisponible",
-          "الموقع مرفوض أو غير متاح",
-          "Location denied or unavailable",
-        );
-      });
-      const locate = () =>
-        m.locate({
-          setView: true,
-          maxZoom: 16,
-          enableHighAccuracy: true,
-          timeout: 12000,
-        });
       const control = new L.Control({ position: "topright" });
       control.onAdd = () => {
         L.DomEvent.disableClickPropagation(button);
-        button.onclick = points ? locate : gps;
+        button.onclick = gps;
         return button;
       };
       control.addTo(m);
@@ -132,6 +123,7 @@ export default function Picker({
     return () => {
       closed = true;
       requestId.current++;
+      busy(false);
       watcher?.disconnect();
       map.current?.stop();
       map.current?.remove();
@@ -277,20 +269,69 @@ export default function Picker({
   }, [pin, ready]);
   function gps() {
     E("");
-    if (!navigator.geolocation) return E("gps");
+    notify("");
+    if (!navigator.geolocation) return notify("gps");
     const id = ++requestId.current;
+    busy(true);
     navigator.geolocation.getCurrentPosition(
       ({ coords: c }) => {
         if (id !== requestId.current) return;
-        P({ lat: c.latitude, lng: c.longitude, accuracy: c.accuracy });
-        map.current?.setView([c.latitude, c.longitude], 17);
+        busy(false);
+        const { latitude: lat, longitude: lng, accuracy } = c;
+        if (!insideAlgeria(lat, lng)) return notify("outside");
+        if (!Number.isFinite(accuracy) || accuracy > 100)
+          return notify("coarse");
+        const m = map.current;
+        if (!m) return;
+        if (points) m.fire("locationfound", { latlng: { lat, lng }, accuracy });
+        else P({ lat, lng, accuracy });
+        notify("ok");
+        m.setView([lat, lng], accuracy <= 30 ? 17 : 16);
       },
-      () => {
-        if (id === requestId.current) E("gps");
+      (e) => {
+        if (id === requestId.current) {
+          busy(false);
+          notify(e.code === 1 ? "denied" : "gps");
+        }
       },
-      { enableHighAccuracy: true, timeout: 12000 },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 },
     );
   }
+  const feedback = (locating || notice) && (
+    <p role="status" className="gpsFeedback">
+      {locating
+        ? t("Recherche de votre position…", "جاري تحديد الموقع…", "Locating…")
+        : notice === "outside"
+          ? t(
+              "Position hors d’Algérie. Recherchez votre adresse ou réessayez avec le GPS du téléphone.",
+              "الموقع خارج الجزائر. ابحث عن عنوانك أو جرّب GPS الهاتف.",
+              "Location outside Algeria. Search your address or try your phone’s GPS.",
+            )
+          : notice === "coarse"
+            ? t(
+                "Précision insuffisante (plus de 100 m). Recherchez votre adresse ou réessayez dehors.",
+                "الدقة ضعيفة (أكثر من 100 متر). ابحث عن العنوان أو جرّب في مكان مفتوح.",
+                "Accuracy worse than 100 m. Search your address or try outdoors.",
+              )
+            : notice === "denied"
+              ? t(
+                  "Autorisez la localisation dans votre navigateur.",
+                  "اسمح بتحديد الموقع في المتصفح.",
+                  "Allow location access in your browser.",
+                )
+              : notice === "ok"
+                ? t(
+                    "Vérifiez votre position sur la carte.",
+                    "تأكد من موقعك على الخريطة.",
+                    "Check your location on the map.",
+                  )
+                : t(
+                    "Position indisponible. Recherchez votre adresse.",
+                    "الموقع غير متاح. ابحث عن عنوانك.",
+                    "Location unavailable. Search your address.",
+                  )}
+    </p>
+  );
   const mapError = t(
     "Carte indisponible. Vérifiez la connexion.",
     "تعذر تحميل الخريطة. تحقق من الاتصال.",
@@ -303,6 +344,9 @@ export default function Picker({
       select={async ({ lat, lng, label }) => {
         const L = await import("leaflet");
         if (!map.current) return;
+        requestId.current++;
+        busy(false);
+        notify("");
         map.current.setView([lat, lng], 16);
         if (points) {
           const text = document.createElement("span");
@@ -316,6 +360,7 @@ export default function Picker({
     return (
       <>
         {search}
+        {feedback}
         {!!positions?.length && (
           <div className="row fleetlist">
             {positions.map((v) => (
@@ -401,6 +446,7 @@ export default function Picker({
           </b>
           <h2>{info.city}</h2>
           {search}
+          {feedback}
           <button type="button" onClick={gps}>
             <LocateFixed />
             {t(
@@ -450,7 +496,7 @@ export default function Picker({
               "Share this address with the carrier and driver for this delivery.",
             )}
           </label>
-          <button disabled={!pin}>
+          <button disabled={!pin || locating}>
             {t(
               "Confirmer mon adresse de livraison",
               "تأكيد وإرسال موقع التسليم",

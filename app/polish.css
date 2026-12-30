@@ -142,3 +142,10 @@ html[dir="rtl"] .logo {
   color: #0b1220;
   border: 1px solid #0003;
 }
+.gpsFeedback {
+  padding: 10px 14px;
+  background: var(--bg);
+  border-inline-start: 4px solid #ca8a04;
+  border-radius: 6px;
+  line-height: 1.6;
+}
